@@ -1,416 +1,97 @@
 import { motion } from "motion/react";
-import { Award, Scissors, Users, BookOpen, MessageCircle, Instagram, CheckCircle } from "lucide-react";
+import { Check, Flame, Mail, MessageCircle, PartyPopper, Sparkles, Users, Utensils } from "lucide-react";
 import { useNavigate } from "react-router";
 import { BUSINESS, WA } from "../../config";
-import { ABOUT_MEDIA } from "../../data/media";
+import { SITE_MEDIA } from "../../data/media";
 import { handleImageError, imageUrl } from "../../lib/images";
+import { ContactAction } from "../ContactAction";
+
+const EXPERIENCES = [
+  { icon: <Utensils size={24} aria-hidden="true" />, title: "Luxury BBQ Platters", text: "Generous combinations of grilled fish, chicken, sides, and signature sauce." },
+  { icon: <Flame size={24} aria-hidden="true" />, title: "Freshly Grilled", text: "Tilapia, croaker, catfish, and chicken prepared for rich fire-kissed flavour." },
+  { icon: <Users size={24} aria-hidden="true" />, title: "Catering & Events", text: "BBQ experiences for birthdays, corporate gatherings, family occasions, and events." },
+  { icon: <PartyPopper size={24} aria-hidden="true" />, title: "Private Parties", text: "Intimate grill setups planned around your celebration and guest count." },
+] as const;
+
+const PROCESS = [
+  { number: "01", title: "Choose the Experience", text: "Browse the menu or tell us about your catering or private-party plans." },
+  { number: "02", title: "Share the Details", text: "Send your preferred items, date, guest count, and any event requirements." },
+  { number: "03", title: "Confirm Your Order", text: "Otofe Grill confirms availability, pricing, preparation time, and payment details." },
+  { number: "04", title: "Enjoy the Grill", text: "Your food or event experience is freshly prepared for the moment." },
+] as const;
 
 export function AboutPage() {
   const navigate = useNavigate();
-  const values = [
-    {
-      icon: <Award size={26} />,
-      title: "Craftsmanship",
-      desc: "Every stitch is intentional. We don't mass-produce — we construct. Each piece is built from scratch with precision, care, and pride.",
-    },
-    {
-      icon: <Scissors size={26} />,
-      title: "Bespoke First",
-      desc: "We believe clothes should fit the woman — not the other way around. Every custom order starts with a conversation about you.",
-    },
-    {
-      icon: <Users size={26} />,
-      title: "Community",
-      desc: "Renie O Fashion is a creative community — clients, students, and collaborators who believe in the power of fashion to transform lives.",
-    },
-    {
-      icon: <BookOpen size={26} />,
-      title: "Education",
-      desc: "Knowledge should be shared. Through our fashion classes, we're building the next generation of Nigerian fashion designers.",
-    },
-  ];
-
-  const courseItems = [
-    { title: "Sewing Fundamentals", level: "Beginner", duration: "4 weeks", icon: "✂️" },
-    { title: "Pattern Drafting & Cutting", level: "Intermediate", duration: "6 weeks", icon: "📐" },
-    { title: "Garment Construction", level: "Intermediate", duration: "8 weeks", icon: "🧵" },
-    { title: "Bridal & Formal Wear", level: "Advanced", duration: "10 weeks", icon: "👗" },
-    { title: "Fashion Business & Branding", level: "All levels", duration: "3 weeks", icon: "💼" },
-    { title: "1-on-1 Mentorship", level: "All levels", duration: "Flexible", icon: "🎯" },
-  ];
+  const emailHref = BUSINESS.emailLink("Otofe Grill enquiry", "Hello Otofe Grill, I’d like to make an enquiry.");
 
   return (
-    <div className="bg-background min-h-screen pt-16 md:pt-20">
-      {/* ── HERO ────────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden" style={{ height: "60svh", minHeight: "380px" }}>
-        <img
-          src={imageUrl(ABOUT_MEDIA.hero.src, "w=1800&h=1000&fit=crop&auto=format")}
-          alt={ABOUT_MEDIA.hero.alt}
-          className="w-full h-full object-cover object-top"
-          decoding="async"
-          onError={handleImageError}
-        />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#1C1C1C]/75 via-[#1C1C1C]/40 to-transparent" />
-        <div className="absolute inset-0 flex flex-col justify-center px-6 md:px-16 lg:px-24 max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-            className="max-w-xl"
-          >
-            <p
-              style={{ fontFamily: "var(--font-body)", letterSpacing: "0.3em" }}
-              className="text-[#C9A96E] text-[10px] uppercase mb-4"
-            >
-              Port Harcourt, Nigeria
-            </p>
-            <h1
-              style={{ fontFamily: "var(--font-display)" }}
-              className="text-[#FAFAF8] text-4xl md:text-6xl leading-tight mb-4"
-            >
-              Designer. Creator. Educator.
-            </h1>
-            <p
-              style={{ fontFamily: "var(--font-body)" }}
-              className="text-[#FAFAF8]/75 text-sm md:text-base leading-relaxed"
-            >
-              Port Harcourt's leading luxury womenswear designer — crafting bridal gowns, bespoke pieces, and training the next generation of fashion designers.
-            </p>
+    <div className="min-h-screen bg-background pt-16 md:pt-20">
+      <section className="relative flex min-h-130 items-center overflow-hidden bg-[#12100E] text-[#F7EFE4] md:min-h-155">
+        <img src={imageUrl(SITE_MEDIA.about.src)} alt={SITE_MEDIA.about.alt} className="absolute inset-0 h-full w-full object-cover" onError={handleImageError} />
+        <div className="absolute inset-0 bg-linear-to-r from-[#12100E]/95 via-[#12100E]/75 to-[#12100E]/35" aria-hidden="true" />
+        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
+          <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl">
+            <p className="mb-5 text-[10px] uppercase tracking-[0.22em] text-[#D7A45E]">The Otofe Grill Experience</p>
+            <h1 className="text-5xl leading-[1.03] sm:text-6xl md:text-7xl">Premium Grills, Crafted for Unforgettable Moments</h1>
+            <p className="mt-6 max-w-2xl text-sm leading-7 text-[#C6B9AC] sm:text-base">{BUSINESS.fullName} brings luxury BBQ platters, grilled fish, chicken, catering, events, and private-party experiences together around one warm table.</p>
           </motion.div>
         </div>
       </section>
 
-      {/* ── DESIGNER STORY ──────────────────────────────────────────────────── */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 md:py-28">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-center">
-          <motion.div
-            initial={{ opacity: 0, x: -20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="space-y-6"
-          >
-            <p
-              style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }}
-              className="text-[#C9A96E] text-xs uppercase"
-            >
-              The Designer
-            </p>
-            <h2
-              style={{ fontFamily: "var(--font-display)" }}
-              className="text-foreground text-3xl md:text-5xl leading-tight"
-            >
-              "I don't just make clothes. I make women feel like themselves."
-            </h2>
-            <div
-              style={{ fontFamily: "var(--font-body)" }}
-              className="text-muted-foreground text-sm leading-relaxed space-y-4"
-            >
-              <p>
-                Renie O. is Port Harcourt's foremost luxury womenswear designer — a creative force behind hundreds of bridal gowns, bespoke commissions, and ready-to-wear pieces that have dressed women across Nigeria for their most important moments.
-              </p>
-              <p>
-                With deep expertise in pattern-making, garment construction, and couture finishing, every piece that leaves the atelier is a reflection of the woman who commissioned it — her silhouette, her occasion, her vision.
-              </p>
-              <p>
-                Beyond design, Renie O. is committed to education — running fashion classes and mentorship programs in Port Harcourt to grow the local fashion industry and equip the next generation of Nigerian designers with real skills.
-              </p>
-            </div>
-
-            <div className="flex flex-wrap gap-3 pt-2">
-              {["Bridal Couture", "Bespoke Design", "Pattern Making", "Fashion Education", "Ready-to-Wear"].map((tag) => (
-                <span
-                  key={tag}
-                  style={{ fontFamily: "var(--font-body)", letterSpacing: "0.1em" }}
-                  className="text-[10px] uppercase border border-border text-muted-foreground px-3 py-1.5"
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-4 pt-2">
-              <a
-                href={BUSINESS.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <Instagram size={16} aria-hidden="true" /> @{BUSINESS.instagram}
-              </a>
-            </div>
-
-            <div className="pt-1">
-              <p style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-xl">
-                Renie O.
-              </p>
-              <p
-                style={{ fontFamily: "var(--font-body)", letterSpacing: "0.15em" }}
-                className="text-muted-foreground text-xs uppercase mt-0.5"
-              >
-                Founder, Designer & Fashion Educator · Port Harcourt
-              </p>
-            </div>
+      <section className="py-18 md:py-24">
+        <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 md:grid-cols-2 md:items-center lg:gap-20 lg:px-8">
+          <motion.div initial={{ opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
+            <p className="text-[10px] uppercase tracking-[0.22em] text-[#9C6D35]">About Otofe Grill</p>
+            <h2 className="mt-4 text-4xl leading-tight md:text-5xl">Where Good Food Becomes a Shared Experience</h2>
           </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="relative"
-          >
-            <div className="aspect-[4/5] overflow-hidden bg-[#E8E4DE]">
-              <img
-                src={imageUrl(ABOUT_MEDIA.designer.src, "w=800&h=1000&fit=crop&auto=format")}
-                alt={ABOUT_MEDIA.designer.alt}
-                className="w-full h-full object-cover"
-                loading="lazy"
-                decoding="async"
-                onError={handleImageError}
-              />
-            </div>
-            {/* Floating stat card */}
-            <div className="absolute -bottom-4 -left-4 md:-left-8 bg-[#1C1C1C] text-[#FAFAF8] p-5 w-44">
-              <p style={{ fontFamily: "var(--font-display)" }} className="text-3xl text-[#C9A96E]">PHC</p>
-              <p style={{ fontFamily: "var(--font-body)" }} className="text-xs text-[#7A7570] uppercase tracking-widest mt-1">
-                Luxury Designer
-              </p>
-            </div>
+          <motion.div initial={{ opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="space-y-4 text-sm leading-7 text-muted-foreground">
+            <p>Otofe Grill is positioned around premium grills and thoughtful hospitality. The menu combines seafood, chicken, classic sides, and signature sauce in formats designed for individuals, couples, families, and groups.</p>
+            <p>Beyond pre-orders, Otofe Grill creates BBQ experiences for celebrations, hangouts, events, corporate gatherings, and private parties.</p>
+            <p>Every enquiry is handled directly so availability, preparation time, guest requirements, and final pricing can be confirmed clearly before the experience begins.</p>
           </motion.div>
         </div>
       </section>
 
-      {/* ── STATS BAR ───────────────────────────────────────────────────────── */}
-      <section className="bg-[#1C1C1C] py-12 md:py-16">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-0 md:divide-x md:divide-[#2A2A2A]">
-            {[
-              { num: "500+", label: "Happy Clients" },
-              { num: "PHC", label: "Based Designer" },
-              { num: "Growing", label: "Student Community" },
-              { num: "5★", label: "Client Rating" },
-            ].map((s, i) => (
-              <motion.div
-                key={s.label}
-                initial={{ opacity: 0, y: 14 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="text-center md:px-8"
-              >
-                <p style={{ fontFamily: "var(--font-display)" }} className="text-[#FAFAF8] text-3xl md:text-4xl">
-                  {s.num}
-                </p>
-                <p style={{ fontFamily: "var(--font-body)" }} className="text-[#7A7570] text-xs uppercase tracking-widest mt-1">
-                  {s.label}
-                </p>
-              </motion.div>
+      <section className="bg-[#12100E] py-18 text-[#F7EFE4] md:py-24" aria-labelledby="offerings-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center"><Sparkles className="mx-auto text-[#D7A45E]" size={22} /><h2 id="offerings-heading" className="mt-4 text-4xl md:text-5xl">Made for the Way You Gather</h2></div>
+          <div className="mt-12 grid gap-px bg-[#C58B42]/25 sm:grid-cols-2 lg:grid-cols-4">
+            {EXPERIENCES.map((experience, index) => (
+              <motion.article key={experience.title} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.07 }} className="bg-[#12100E] p-7 sm:p-8">
+                <div className="text-[#D7A45E]">{experience.icon}</div>
+                <h3 className="mt-5 text-2xl">{experience.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-[#A79788]">{experience.text}</p>
+              </motion.article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── FASHION ACADEMY ─────────────────────────────────────────────────── */}
-      <section className="py-20 md:py-28 bg-[#F5F3EF]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20 items-start">
-            {/* Left: copy */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              className="space-y-6 md:sticky md:top-28 self-start"
-            >
-              <p
-                style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }}
-                className="text-[#C9A96E] text-xs uppercase"
-              >
-                Fashion Tutor
-              </p>
-              <h2
-                style={{ fontFamily: "var(--font-display)" }}
-                className="text-foreground text-3xl md:text-5xl leading-tight"
-              >
-                Learn to Design & Sew at the Renie O Fashion Academy
-              </h2>
-              <p
-                style={{ fontFamily: "var(--font-body)" }}
-                className="text-muted-foreground text-sm leading-relaxed"
-              >
-                Whether you're a complete beginner picking up a needle for the first time, or an intermediate seamstress ready to level up — our hands-on classes in Port Harcourt will take you from raw fabric to finished garment.
-              </p>
-              <p
-                style={{ fontFamily: "var(--font-body)" }}
-                className="text-muted-foreground text-sm leading-relaxed"
-              >
-                Classes are kept small and intimate — you get personal attention, industry-standard techniques, and direct mentorship from Renie O. herself. Online options are available for students outside Port Harcourt.
-              </p>
-
-              <div className="space-y-2">
-                {[
-                  "Small class sizes (max 8 students)",
-                  "Hands-on, practical learning",
-                  "Certificate on completion",
-                  "Online classes available",
-                  "Flexible scheduling",
-                ].map((item) => (
-                  <div key={item} className="flex items-center gap-2.5">
-                    <CheckCircle size={14} className="text-[#C9A96E] flex-shrink-0" />
-                    <span style={{ fontFamily: "var(--font-body)" }} className="text-sm text-foreground">
-                      {item}
-                    </span>
-                  </div>
-                ))}
-              </div>
-
-              <a
-                href={WA.academy()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#25D366] text-white text-xs uppercase tracking-widest px-7 py-3.5 hover:bg-[#1ebe57] transition-colors"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <MessageCircle size={15} /> Enquire About Classes
-              </a>
-            </motion.div>
-
-            {/* Right: course grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {courseItems.map((course, i) => (
-                <motion.div
-                  key={course.title}
-                  initial={{ opacity: 0, y: 16 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: i * 0.07 }}
-                  className="bg-white border border-border p-5 space-y-3 hover:border-[#C9A96E] transition-colors group"
-                >
-                  <span className="text-2xl">{course.icon}</span>
-                  <div>
-                    <h3
-                      style={{ fontFamily: "var(--font-display)" }}
-                      className="text-foreground text-base group-hover:text-[#C9A96E] transition-colors"
-                    >
-                      {course.title}
-                    </h3>
-                    <p style={{ fontFamily: "var(--font-body)" }} className="text-xs text-muted-foreground mt-1">
-                      {course.level} · {course.duration}
-                    </p>
-                  </div>
-                  <a
-                    href={WA.academy()}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ fontFamily: "var(--font-body)", letterSpacing: "0.1em" }}
-                    className="text-[10px] uppercase text-[#C9A96E] hover:underline underline-offset-2"
-                  >
-                    Enquire →
-                  </a>
-                </motion.div>
-              ))}
-            </div>
+      <section className="py-18 md:py-24" aria-labelledby="process-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-2xl text-center"><p className="text-[10px] uppercase tracking-[0.22em] text-[#9C6D35]">Simple, Direct, Personal</p><h2 id="process-heading" className="mt-4 text-4xl md:text-5xl">How Pre-orders & Enquiries Work</h2></div>
+          <div className="mt-12 grid gap-6 md:grid-cols-4">
+            {PROCESS.map((step, index) => (
+              <motion.article key={step.number} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.07 }} className="border-t border-[#C58B42] pt-5">
+                <span className="text-4xl text-[#C58B42]/45" style={{ fontFamily: "var(--font-display)" }}>{step.number}</span>
+                <h3 className="mt-4 text-xl">{step.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{step.text}</p>
+              </motion.article>
+            ))}
+          </div>
+          <div className="mx-auto mt-12 max-w-2xl border border-border bg-[#EFE1CF] p-6 sm:p-8">
+            <p className="flex items-start gap-3 text-sm leading-6 text-muted-foreground"><Check size={18} className="mt-0.5 shrink-0 text-[#9C6D35]" /> Menu prices shown on this demo should be reconfirmed with Otofe Grill before production launch. Catering and private-party experiences are quoted based on the event details.</p>
           </div>
         </div>
       </section>
 
-      {/* ── CORE VALUES ─────────────────────────────────────────────────────── */}
-      <section className="py-20 md:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-14"
-        >
-          <p
-            style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }}
-            className="text-muted-foreground text-xs uppercase mb-3"
-          >
-            What We Stand For
-          </p>
-          <h2 style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-3xl md:text-5xl">
-            The Renie O Principles
-          </h2>
-        </motion.div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 md:gap-10">
-          {values.map((v, i) => (
-            <motion.div
-              key={v.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="flex gap-5 group"
-            >
-              <div className="flex-shrink-0 w-12 h-12 bg-[#F0EDE8] group-hover:bg-[#C9A96E] flex items-center justify-center text-[#C9A96E] group-hover:text-white transition-all duration-300">
-                {v.icon}
-              </div>
-              <div className="space-y-2">
-                <h3 style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-xl">
-                  {v.title}
-                </h3>
-                <p style={{ fontFamily: "var(--font-body)" }} className="text-muted-foreground text-sm leading-relaxed">
-                  {v.desc}
-                </p>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── LIFESTYLE GRID ──────────────────────────────────────────────────── */}
-      <section>
-        <div className="grid grid-cols-2 md:grid-cols-4 h-56 md:h-80">
-          {ABOUT_MEDIA.lifestyle.map((img, i) => (
-            <div key={i} className="overflow-hidden bg-[#F0EDE8]">
-              <img
-                src={imageUrl(img.src, "w=600&h=600&fit=crop&auto=format")}
-                alt={img.alt}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-                loading="lazy"
-                decoding="async"
-                onError={handleImageError}
-              />
-            </div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── FINAL CTA ────────────────────────────────────────────────────────── */}
-      <section className="bg-[#1C1C1C] py-16 md:py-20">
-        <div className="max-w-2xl mx-auto px-4 text-center space-y-5">
-          <p
-            style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }}
-            className="text-[#C9A96E] text-xs uppercase"
-          >
-            Work With Us
-          </p>
-          <h2 style={{ fontFamily: "var(--font-display)" }} className="text-[#FAFAF8] text-3xl md:text-4xl">
-            Ready to Create Something Beautiful?
-          </h2>
-          <p style={{ fontFamily: "var(--font-body)" }} className="text-[#7A7570] text-sm">
-            Commission a bridal gown, a bespoke piece, or enrol in our fashion classes. Let's talk.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
-            <a
-              href={WA.general()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 bg-[#25D366] text-white text-xs uppercase tracking-widest px-7 py-3.5 hover:bg-[#1ebe57] transition-colors"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              <MessageCircle size={15} /> Chat on WhatsApp
-            </a>
-            <a
-              href={BUSINESS.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-2 border border-[#2A2A2A] text-[#9A9690] text-xs uppercase tracking-widest px-7 py-3.5 hover:border-[#C9A96E] hover:text-[#C9A96E] transition-colors"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              <Instagram size={15} /> Follow on Instagram
-            </a>
-          </div>
+      <section className="bg-[#17130F] px-4 py-18 text-center text-[#F7EFE4] md:py-24">
+        <h2 className="mx-auto max-w-3xl text-4xl leading-tight md:text-5xl">Pre-order Today and Enjoy the Ultimate BBQ Experience</h2>
+        <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#A79788]">Browse the current menu or contact Otofe Grill about catering, events, and private parties.</p>
+        <div className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+          <button onClick={() => navigate("/menu")} className="min-h-14 flex-1 cursor-pointer bg-[#C58B42] px-6 py-4 text-xs uppercase tracking-[0.14em] text-[#12100E] hover:bg-[#D7A45E]">View Menu</button>
+          <ContactAction href={WA.general()} className="flex min-h-14 flex-1 items-center justify-center gap-2 border border-[#C58B42] px-6 py-4 text-xs uppercase tracking-[0.14em] text-[#D7A45E] hover:bg-[#C58B42] hover:text-[#12100E]"><MessageCircle size={16} /> WhatsApp</ContactAction>
+          <ContactAction href={emailHref} className="flex min-h-14 flex-1 items-center justify-center gap-2 border border-[#C58B42] px-6 py-4 text-xs uppercase tracking-[0.14em] text-[#D7A45E] hover:bg-[#C58B42] hover:text-[#12100E]"><Mail size={16} /> Email</ContactAction>
         </div>
       </section>
     </div>

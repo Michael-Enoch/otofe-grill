@@ -1,75 +1,63 @@
-const DEFAULT_WHATSAPP_NUMBER = "2348000000000";
+import type { MenuItem } from "./data/types";
 
-function envString(key: string, fallback: string) {
+function envString(key: string, fallback = "") {
   const value = import.meta.env[key];
   return typeof value === "string" && value.trim() ? value.trim() : fallback;
 }
 
-function whatsappNumber(value: string) {
-  const digitsOnly = value.replace(/\D/g, "");
-  return digitsOnly || DEFAULT_WHATSAPP_NUMBER;
+function sanitizeWhatsApp(value: string) {
+  return value.replace(/\D/g, "");
 }
 
 export function formatPrice(value: number) {
-  return `NGN ${value.toLocaleString("en-NG")}`;
+  return new Intl.NumberFormat("en-NG", {
+    style: "currency",
+    currency: "NGN",
+    maximumFractionDigits: 0,
+  }).format(value);
 }
 
-// Central business configuration for Renie O Fashion.
-// Replace placeholder values before deploying to production.
+const whatsappNumber = sanitizeWhatsApp(envString("VITE_BUSINESS_WHATSAPP"));
+const businessEmail = envString("VITE_BUSINESS_EMAIL");
+const instagramUrl = envString("VITE_BUSINESS_INSTAGRAM");
+
 export const BUSINESS = {
-  name: envString("VITE_BUSINESS_NAME", "Renie O Fashion"),
-  tagline: "Luxury Womenswear · Port Harcourt",
-  location: envString("VITE_BUSINESS_LOCATION", "Port Harcourt, Rivers State, Nigeria"),
-  instagram: envString("VITE_INSTAGRAM_HANDLE", "renie_o_fashion"),
-  instagramUrl: envString("VITE_INSTAGRAM_URL", "https://www.instagram.com/renie_o_fashion/"),
-  whatsappNumber: whatsappNumber(envString("VITE_WHATSAPP_NUMBER", DEFAULT_WHATSAPP_NUMBER)),
-  isUsingPlaceholderWhatsApp:
-    whatsappNumber(envString("VITE_WHATSAPP_NUMBER", DEFAULT_WHATSAPP_NUMBER)) === DEFAULT_WHATSAPP_NUMBER,
-  get whatsappBase() {
-    return `https://wa.me/${this.whatsappNumber}`;
+  name: envString("VITE_BUSINESS_NAME", "Otofe Grill"),
+  fullName: envString("VITE_BUSINESS_FULL_NAME", "Otofe Kitchen BBQ & Grill"),
+  tagline: "Where premium grills meet unforgettable experiences.",
+  location: envString("VITE_BUSINESS_LOCATION"),
+  whatsappNumber,
+  email: businessEmail,
+  instagramUrl,
+  get instagramLabel() {
+    if (!this.instagramUrl) return "";
+    return this.instagramUrl.replace(/^https?:\/\/(www\.)?instagram\.com\//i, "@").replace(/\/$/, "");
   },
-  whatsappLink(message: string) {
-    return `${this.whatsappBase}?text=${encodeURIComponent(message)}`;
+  whatsappLink(message: string): string | null {
+    if (!this.whatsappNumber) return null;
+    return `https://wa.me/${this.whatsappNumber}?text=${encodeURIComponent(message)}`;
+  },
+  emailLink(subject: string, body = ""): string | null {
+    if (!this.email) return null;
+    const params = new URLSearchParams({ subject, body });
+    return `mailto:${this.email}?${params.toString()}`;
   },
 };
 
-/** Pre-built WhatsApp messages */
 export const WA = {
-  general: () =>
-    BUSINESS.whatsappLink("Hi Renie O Fashion! I'd like to learn more about your collections."),
-
-  bridal: (productName: string, price: number) =>
-    BUSINESS.whatsappLink(
-      `Hi Renie O Fashion! I'd like to book a bridal consultation for:\n\n*${productName}*\nStarting from ${formatPrice(price)}\n\nPlease share your availability and next steps.`
-    ),
-
-  bespoke: (productName: string, price: number) =>
-    BUSINESS.whatsappLink(
-      `Hi Renie O Fashion! I'd like to commission a bespoke piece:\n\n*${productName}*\nBudget reference: ${formatPrice(price)}+\n\nI'd love to discuss my vision and measurements.`
-    ),
-
-  order: (productName: string, price: number, size: string, category: string) =>
-    BUSINESS.whatsappLink(
-      `Hi Renie O Fashion! I'd like to order:\n\n*${productName}* (${category})\nSize: ${size}\nPrice: ${formatPrice(price)}\n\nPlease confirm availability and delivery details.`
-    ),
-
+  general: () => BUSINESS.whatsappLink("Hello Otofe Grill, I’d like to make an enquiry."),
+  item: (item: MenuItem) => BUSINESS.whatsappLink(item.whatsappMessage),
   cart: (lines: string, total: number) =>
     BUSINESS.whatsappLink(
-      `Hi Renie O Fashion! I'd like to place an order:\n\n${lines}\n\n*Total: ${formatPrice(total)}*\n\nPlease confirm availability and delivery details.`
+      `Hello Otofe Grill, I’d like to place a pre-order for the following items:\n\n${lines}\n\nEstimated menu subtotal: ${formatPrice(total)}\n\nPlease confirm availability, total cost, and preparation time.`
     ),
-
-  academy: () =>
+  catering: () =>
     BUSINESS.whatsappLink(
-      "Hi Renie O! I'm interested in your fashion classes. Please share available courses and fees."
+      "Hello Otofe Grill, I’d like to book BBQ catering/private grill service for an event. Please send me your packages, pricing, availability, and requirements."
     ),
-
-  bridalConsult: () =>
+  privateParty: () =>
     BUSINESS.whatsappLink(
-      "Hi Renie O Fashion! I'd like to book a bridal consultation. Please share your availability."
+      "Hello Otofe Grill, I’d like to plan a private BBQ experience. Please send me details about packages, pricing, and availability."
     ),
-
-  bespokeConsult: () =>
-    BUSINESS.whatsappLink(
-      "Hi Renie O Fashion! I'd like to start a bespoke order. Please share next steps."
-    ),
+  event: (message: string) => BUSINESS.whatsappLink(message),
 };

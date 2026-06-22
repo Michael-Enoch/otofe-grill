@@ -1,18 +1,38 @@
-export const PRODUCT_CATEGORIES = ["Bridals", "Bespoke", "Ready-to-Wear"] as const;
+export const MENU_CATEGORIES = [
+  "BBQ Platters",
+  "Luxury BBQ Platters",
+  "Grilled Fish",
+  "Grilled Chicken",
+  "Catering & Events",
+] as const;
 
-export type ProductCategory = (typeof PRODUCT_CATEGORIES)[number];
+export type MenuCategory = (typeof MENU_CATEGORIES)[number];
 
-export interface Product {
+export interface MenuItem {
   id: number;
+  slug: string;
   name: string;
+  category: MenuCategory;
   price: number;
-  originalPrice?: number;
+  formattedPrice: string;
+  description: string;
+  includes: string[];
+  bonus?: string[];
+  badge: string;
+  tags: string[];
+  featured?: boolean;
+  bestSeller?: boolean;
   image: string;
   hoverImage?: string;
-  category: ProductCategory;
-  isNew?: boolean;
-  isBestSeller?: boolean;
-  isFeatured?: boolean;
+  alt: string;
+  whatsappMessage: string;
+}
+
+export interface CategoryDefinition {
+  label: MenuCategory;
+  slug: string;
+  description: string;
+  enquiryOnly?: boolean;
 }
 
 export interface MediaAsset {

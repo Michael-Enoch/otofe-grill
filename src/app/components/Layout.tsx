@@ -1,12 +1,12 @@
-import { useState, useEffect } from "react";
-import { Outlet, useLocation } from "react-router";
-import { Navbar } from "./Navbar";
-import { Footer } from "./Footer";
-import { SearchOverlay } from "./SearchOverlay";
-import { CartDrawer } from "./CartDrawer";
+import { useEffect, useState } from "react";
 import { MessageCircle } from "lucide-react";
-import { BUSINESS } from "../config";
+import { Outlet, useLocation } from "react-router";
+import { BUSINESS, WA } from "../config";
 import { lockBodyScroll } from "../lib/bodyScrollLock";
+import { CartDrawer } from "./CartDrawer";
+import { Footer } from "./Footer";
+import { Navbar } from "./Navbar";
+import { SearchOverlay } from "./SearchOverlay";
 
 export function Layout() {
   const location = useLocation();
@@ -14,7 +14,6 @@ export function Layout() {
   const [cartOpen, setCartOpen] = useState(false);
   const [cartTab, setCartTab] = useState<"cart" | "wishlist">("cart");
 
-  // Scroll to top and close overlays on every route change
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
     document.body.scrollTop = 0;
@@ -45,51 +44,32 @@ export function Layout() {
     setSearchOpen(true);
   };
 
-  const isOverlayOpen = searchOpen || cartOpen;
+  const whatsappHref = WA.general();
 
   return (
-    <div className="min-h-screen bg-background text-foreground overflow-x-hidden" style={{ fontFamily: "var(--font-body)" }}>
-      <Navbar
-        onOpenSearch={openSearch}
-        onOpenCart={openCart}
-        onOpenWishlist={openWishlist}
-      />
-
-      <main>
-        <Outlet />
-      </main>
-
+    <div className="min-h-screen overflow-x-hidden bg-background text-foreground" style={{ fontFamily: "var(--font-body)" }}>
+      <Navbar onOpenSearch={openSearch} onOpenCart={openCart} onOpenWishlist={openWishlist} />
+      <main><Outlet /></main>
       <Footer />
+      <SearchOverlay open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <CartDrawer open={cartOpen} onClose={() => setCartOpen(false)} defaultTab={cartTab} />
 
-      <SearchOverlay
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-      />
-
-      <CartDrawer
-        open={cartOpen}
-        onClose={() => setCartOpen(false)}
-        defaultTab={cartTab}
-      />
-
-      {/* Floating WhatsApp CTA — desktop only, hides when overlays are open */}
-      <a
-        href={BUSINESS.whatsappLink("Hi Renie O Fashion! I'd like to browse your collections.")}
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Order on WhatsApp"
-        className={`fixed bottom-6 right-6 z-50 hidden md:flex items-center gap-2 bg-[#25D366] text-white px-4 py-3 shadow-lg hover:bg-[#1ebe57] transition-all duration-300 hover:shadow-xl group ${
-          isOverlayOpen ? "opacity-0 pointer-events-none" : "opacity-100"
-        }`}
-      >
-        <MessageCircle size={20} aria-hidden="true" />
-        <span
-          style={{ fontFamily: "var(--font-body)", letterSpacing: "0.1em" }}
-          className="text-xs uppercase max-w-0 overflow-hidden group-hover:max-w-xs transition-all duration-300 whitespace-nowrap"
+      {whatsappHref ? (
+        <a
+          href={whatsappHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`Chat with ${BUSINESS.name} on WhatsApp`}
+          className={`group fixed bottom-6 right-6 z-50 hidden items-center gap-2 bg-[#25D366] px-4 py-3 text-white shadow-lg transition-all duration-300 hover:bg-[#1ebe57] hover:shadow-xl md:flex ${
+            searchOpen || cartOpen ? "pointer-events-none opacity-0" : "opacity-100"
+          }`}
         >
-          Order on WhatsApp
-        </span>
-      </a>
+          <MessageCircle size={20} aria-hidden="true" />
+          <span className="max-w-0 overflow-hidden whitespace-nowrap text-xs uppercase tracking-[0.1em] transition-all duration-300 group-hover:max-w-xs">
+            Pre-order on WhatsApp
+          </span>
+        </a>
+      ) : null}
     </div>
   );
 }

@@ -1,555 +1,158 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import {
-  Heart, MessageCircle, ChevronLeft, ChevronRight,
-  Star, Check, ShoppingBag, Calendar, Ruler, Palette, Sparkles,
+  ArrowLeft,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  MessageCircle,
+  ShoppingBag,
+  Sparkles,
+  Users,
 } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
-import { useLocation, useParams, useNavigate } from "react-router";
-import { ProductCard } from "../ProductCard";
-import { useShop } from "../../context/ShopContext";
+import { AnimatePresence, motion } from "motion/react";
+import { useNavigate, useParams } from "react-router";
 import { WA } from "../../config";
-import { getProductById, getProductsByCategory } from "../../services/productService";
+import { SERVING_GUIDE } from "../../data/media";
+import { useShop } from "../../context/ShopContext";
+import {
+  getCategorySlug,
+  getMenuItemBySlug,
+  getRelatedMenuItems,
+} from "../../services/productService";
 import { handleImageError, imageUrl } from "../../lib/images";
+import { ContactAction } from "../ContactAction";
+import { MenuItemCard } from "../ProductCard";
 
-const SIZES = ["XS", "S", "M", "L", "XL"] as const;
-
-const CONSULTATION_STEPS = [
-  { icon: <MessageCircle size={15} aria-hidden="true" />, title: "WhatsApp Consult", desc: "Share your vision, occasion & budget" },
-  { icon: <Ruler size={15} aria-hidden="true" />, title: "Measurements", desc: "In-person or remote sizing session" },
-  { icon: <Palette size={15} aria-hidden="true" />, title: "Design Approval", desc: "Sketch & fabric samples before we cut" },
-  { icon: <Sparkles size={15} aria-hidden="true" />, title: "Delivery", desc: "Handcrafted & delivered to you" },
-];
-
-/**
- * This component is rendered via <ProductDetailRoute key={id} /> in App.tsx,
- * so all useState is automatically reset whenever the product ID changes —
- * no manual synchronisation needed.
- */
-export function ProductDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const location = useLocation();
+export function MenuItemDetailPage() {
+  const { slug = "" } = useParams<{ slug: string }>();
   const navigate = useNavigate();
-  const { addToCart, toggleWishlist, isWishlisted } = useShop();
+  const { addToOrder, toggleSavedItem, isSaved } = useShop();
+  const menuItem = getMenuItemBySlug(slug);
+  const [activeImage, setActiveImage] = useState(0);
+  const [added, setAdded] = useState(false);
+  const [guideOpen, setGuideOpen] = useState(false);
 
-  const pathParts = location.pathname.split("/").filter(Boolean);
-  const routeId = pathParts[pathParts.length - 1] ?? id;
-  const productId = Number(routeId);
-  const product = Number.isInteger(productId) ? getProductById(productId) : undefined;
-
-  const [selectedSize, setSelectedSize] = useState<string | null>(null);
-  const [activeImg, setActiveImg] = useState(0);
-  const [addedToCart, setAddedToCart] = useState(false);
-  const [sizeError, setSizeError] = useState(false);
-  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
-  const sizeSectionRef = useRef<HTMLDivElement>(null);
-  const sizeGuideRef = useRef<HTMLDivElement>(null);
-
-  if (!product) {
+  if (!menuItem) {
     return (
-      <div className="bg-background min-h-screen pt-16 md:pt-20">
-        <div className="max-w-2xl mx-auto px-4 py-24 text-center space-y-5">
-          <p
-            style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }}
-            className="text-[#C9A96E] text-xs uppercase"
-          >
-            Product Not Found
-          </p>
-          <h1 style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-3xl md:text-5xl">
-            This piece is no longer available
-          </h1>
-          <p style={{ fontFamily: "var(--font-body)" }} className="text-muted-foreground text-sm leading-relaxed">
-            The product link may be outdated, or the item may have been removed from the current collection.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
-            <button
-              onClick={() => navigate("/shop")}
-              className="bg-foreground text-background text-xs uppercase tracking-widest px-7 py-3.5 hover:bg-[#C9A96E] transition-colors cursor-pointer min-h-[48px]"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              View Collections
-            </button>
-            <button
-              onClick={() => navigate("/")}
-              className="border border-border text-foreground text-xs uppercase tracking-widest px-7 py-3.5 hover:border-[#C9A96E] hover:text-[#C9A96E] transition-colors cursor-pointer min-h-[48px]"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              Return Home
-            </button>
+      <div className="min-h-screen bg-background pt-16 md:pt-20">
+        <div className="mx-auto max-w-2xl px-4 py-24 text-center">
+          <p className="text-[10px] uppercase tracking-[0.22em] text-[#9C6D35]">Menu Item Not Found</p>
+          <h1 className="mt-4 text-4xl md:text-5xl">This grill experience is not on the menu</h1>
+          <p className="mx-auto mt-5 max-w-lg text-sm leading-6 text-muted-foreground">The link may be outdated, or the menu item may no longer be available. Explore the current Otofe Grill menu instead.</p>
+          <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+            <button onClick={() => navigate("/menu")} className="min-h-12 cursor-pointer bg-[#12100E] px-7 py-3 text-xs uppercase tracking-[0.14em] text-[#F7EFE4] hover:bg-[#C58B42] hover:text-[#12100E]">View Menu</button>
+            <button onClick={() => navigate("/")} className="min-h-12 cursor-pointer border border-border px-7 py-3 text-xs uppercase tracking-[0.14em] hover:border-[#C58B42]">Return Home</button>
           </div>
         </div>
       </div>
     );
   }
 
-  const isBridal = product.category === "Bridals";
-  const isBespoke = product.category === "Bespoke";
-  const isRTW = product.category === "Ready-to-Wear";
+  const images = Array.from(new Set([menuItem.image, menuItem.hoverImage ?? menuItem.image]));
+  const related = getRelatedMenuItems(menuItem, 4);
+  const saved = isSaved(menuItem.id);
+  const whatsappHref = WA.item(menuItem);
 
-  const wishlisted = isWishlisted(product.id);
-
-  const images = [
-    imageUrl(product.image, "w=800&h=1000&fit=crop&auto=format"),
-    product.hoverImage
-      ? imageUrl(product.hoverImage, "w=800&h=1000&fit=crop&auto=format")
-      : imageUrl(product.image, "w=800&h=1000&fit=crop&q=70&auto=format"),
-    imageUrl(product.image, "w=800&h=1000&fit=crop&crop=bottom&auto=format"),
-  ];
-
-  const related = getProductsByCategory(product.category)
-    .filter((p) => p.id !== product.id)
-    .slice(0, 4);
-
-  /* WhatsApp message — built from config helper */
-  const waHref = isBridal
-    ? WA.bridal(product.name, product.price)
-    : isBespoke
-    ? WA.bespoke(product.name, product.price)
-    : WA.order(product.name, product.price, selectedSize ?? "Please specify", product.category);
-
-  const handleAddToCart = () => {
-    if (!selectedSize) {
-      setSizeGuideOpen(true);
-      setSizeError(true);
-      window.setTimeout(() => {
-        (sizeGuideRef.current ?? sizeSectionRef.current)?.scrollIntoView({
-          behavior: "smooth",
-          block: "center",
-        });
-      }, 0);
-      setTimeout(() => setSizeError(false), 2500);
-      return;
-    }
-    addToCart(product, selectedSize);
-    setAddedToCart(true);
-    setTimeout(() => setAddedToCart(false), 2500);
+  const addItem = () => {
+    addToOrder(menuItem);
+    setAdded(true);
+    globalThis.setTimeout(() => setAdded(false), 1800);
   };
 
-  const whatsappLabel = isBridal
-    ? "Book Bridal Consultation"
-    : isBespoke
-    ? "Start Bespoke Commission"
-    : "Order on WhatsApp";
-
   return (
-    <div className="bg-background min-h-screen pt-16 md:pt-20">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 md:py-6">
-        <ol className="flex items-center gap-2 text-xs text-muted-foreground" style={{ fontFamily: "var(--font-body)" }}>
-          <li>
-            <button onClick={() => navigate("/")} className="hover:text-foreground cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]">
-              Home
-            </button>
-          </li>
+    <div className="min-h-screen bg-background pb-24 pt-16 md:pb-0 md:pt-20">
+      <nav aria-label="Breadcrumb" className="mx-auto max-w-7xl px-4 py-5 sm:px-6 lg:px-8">
+        <ol className="flex items-center gap-2 overflow-hidden text-xs text-muted-foreground">
+          <li><button onClick={() => navigate("/menu")} className="cursor-pointer hover:text-foreground">Menu</button></li>
           <li aria-hidden="true"><ChevronRight size={12} /></li>
-          <li>
-            <button
-              onClick={() => navigate(`/shop/${product.category}`)}
-              className="hover:text-foreground cursor-pointer transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-            >
-              {product.category}
-            </button>
-          </li>
+          <li><button onClick={() => navigate(`/menu/${getCategorySlug(menuItem.category)}`)} className="cursor-pointer whitespace-nowrap hover:text-foreground">{menuItem.category}</button></li>
           <li aria-hidden="true"><ChevronRight size={12} /></li>
-          <li className="text-foreground truncate max-w-[140px]" aria-current="page">
-            {product.name}
-          </li>
+          <li className="truncate text-foreground" aria-current="page">{menuItem.name}</li>
         </ol>
       </nav>
 
-      {/* Main product layout */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-32 md:pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-16">
-
-          {/* ── Image gallery ── */}
-          <div className="space-y-2">
-            <div className="relative overflow-hidden bg-[#F0EDE8] aspect-[3/4]">
+      <div className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 md:pb-24 lg:px-8">
+        <div className="grid gap-8 md:grid-cols-2 md:gap-14 lg:gap-20">
+          <div>
+            <div className="relative aspect-4/5 overflow-hidden border border-[#C58B42]/35 bg-[#12100E]">
               <AnimatePresence mode="wait">
                 <motion.img
-                  key={activeImg}
+                  key={activeImage}
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   exit={{ opacity: 0 }}
-                  transition={{ duration: 0.22 }}
-                  src={images[activeImg]}
-                  alt={`${product.name} — view ${activeImg + 1}`}
-                  className="w-full h-full object-cover object-top"
-                  loading="eager"
-                  decoding="async"
+                  src={imageUrl(images[activeImage])}
+                  alt={activeImage === 0 ? menuItem.alt : `${menuItem.name} alternate view`}
+                  className="h-full w-full object-cover"
                   onError={handleImageError}
                 />
               </AnimatePresence>
-
-              {/* Category badge */}
-              {(isBridal || isBespoke || product.isNew) && (
-                <div className="absolute top-4 left-4">
-                  <span
-                    className={`text-[10px] px-2.5 py-1 uppercase tracking-widest ${
-                      isBridal ? "bg-[#C9A96E] text-white" : "bg-[#1C1C1C] text-[#FAF8F5]"
-                    }`}
-                    style={{ fontFamily: "var(--font-body)" }}
-                  >
-                    {isBridal ? "✦ Bridal" : isBespoke ? "✦ Bespoke" : "New In"}
-                  </span>
-                </div>
-              )}
-
-              {/* Prev / Next */}
-              <button
-                onClick={() => setActiveImg((p) => (p - 1 + images.length) % images.length)}
-                aria-label="Previous image"
-                className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/85 flex items-center justify-center hover:bg-white transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-              >
-                <ChevronLeft size={16} aria-hidden="true" />
-              </button>
-              <button
-                onClick={() => setActiveImg((p) => (p + 1) % images.length)}
-                aria-label="Next image"
-                className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 bg-white/85 flex items-center justify-center hover:bg-white transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-              >
-                <ChevronRight size={16} aria-hidden="true" />
-              </button>
-
-              {/* Mobile dot indicators */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 flex gap-1.5 md:hidden" role="tablist" aria-label="Image gallery">
-                {images.map((_, i) => (
-                  <button
-                    key={i}
-                    role="tab"
-                    aria-selected={activeImg === i}
-                    aria-label={`View ${i + 1}`}
-                    onClick={() => setActiveImg(i)}
-                    className={`h-1.5 rounded-full transition-all cursor-pointer ${
-                      activeImg === i ? "bg-white w-4" : "bg-white/50 w-1.5"
-                    }`}
-                  />
-                ))}
-              </div>
+              <span className="absolute left-4 top-4 bg-[#C58B42] px-3 py-1.5 text-[10px] uppercase tracking-[0.15em] text-[#12100E]">{menuItem.badge}</span>
+              <button onClick={() => setActiveImage((current) => (current - 1 + images.length) % images.length)} aria-label="Previous image" className="absolute left-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-[#F7EFE4]/25 bg-[#12100E]/80 text-[#F7EFE4] hover:border-[#C58B42] hover:text-[#D7A45E]"><ChevronLeft size={18} /></button>
+              <button onClick={() => setActiveImage((current) => (current + 1) % images.length)} aria-label="Next image" className="absolute right-3 top-1/2 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-[#F7EFE4]/25 bg-[#12100E]/80 text-[#F7EFE4] hover:border-[#C58B42] hover:text-[#D7A45E]"><ChevronRight size={18} /></button>
             </div>
-
-            {/* Desktop thumbnails */}
-            <div className="hidden md:grid grid-cols-3 gap-2" role="tablist" aria-label="Image thumbnails">
-              {images.map((img, i) => (
-                <button
-                  key={i}
-                  role="tab"
-                  aria-selected={activeImg === i}
-                  aria-label={`View ${i + 1}`}
-                  onClick={() => setActiveImg(i)}
-                  className={`aspect-[3/4] overflow-hidden bg-[#F0EDE8] cursor-pointer transition-opacity focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E] ${
-                    activeImg === i ? "ring-1 ring-foreground" : "opacity-60 hover:opacity-100"
-                  }`}
-                >
-                  <img
-                    src={img}
-                    alt={`Thumbnail ${i + 1}`}
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                    decoding="async"
-                    onError={handleImageError}
-                  />
+            <div className="mt-2 grid grid-cols-2 gap-2" role="tablist" aria-label="Menu item images">
+              {images.map((image, index) => (
+                <button key={`${image}-${index}`} role="tab" aria-selected={activeImage === index} onClick={() => setActiveImage(index)} className={`aspect-[16/7] cursor-pointer overflow-hidden border bg-[#12100E] ${activeImage === index ? "border-[#C58B42]" : "border-transparent opacity-60 hover:opacity-100"}`}>
+                  <img src={imageUrl(image)} alt={`${menuItem.name} thumbnail ${index + 1}`} className="h-full w-full object-cover" loading="lazy" onError={handleImageError} />
                 </button>
               ))}
             </div>
           </div>
 
-          {/* ── Product info ── */}
-          <motion.div
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.45 }}
-            className="space-y-5 md:pt-2"
-          >
-            {/* Title */}
-            <div className="space-y-2">
-              <h1 style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-3xl md:text-4xl lg:text-5xl leading-tight">
-                {product.name}
-              </h1>
-              <div className="flex items-center gap-2.5">
-                <div className="flex gap-0.5" aria-label="5 out of 5 stars">
-                  {[1, 2, 3, 4, 5].map((s) => (
-                    <Star key={s} size={13} className="fill-[#C9A96E] text-[#C9A96E]" aria-hidden="true" />
-                  ))}
-                </div>
-                <span style={{ fontFamily: "var(--font-body)" }} className="text-xs text-muted-foreground">
-                  {isBridal ? "Bridal Collection" : isBespoke ? "Bespoke Commission" : "Ready-to-Wear"}
-                </span>
-              </div>
+          <motion.div initial={{ opacity: 0, x: 16 }} animate={{ opacity: 1, x: 0 }} className="md:pt-2">
+            <button onClick={() => navigate("/menu")} className="mb-6 hidden cursor-pointer items-center gap-2 text-xs uppercase tracking-[0.14em] text-muted-foreground hover:text-foreground md:flex"><ArrowLeft size={14} /> Back to Menu</button>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#9C6D35]">{menuItem.category}</p>
+            <h1 className="mt-3 text-4xl leading-tight sm:text-5xl lg:text-6xl">{menuItem.name}</h1>
+            <div className="mt-5 flex flex-wrap items-center gap-2">
+              {menuItem.tags.slice(0, 3).map((tag) => <span key={tag} className="border border-[#C58B42]/50 px-2.5 py-1 text-[10px] uppercase tracking-[0.12em] text-[#9C6D35]">{tag}</span>)}
             </div>
+            <p className="mt-6 text-3xl text-[#9C6D35]" style={{ fontFamily: "var(--font-display)" }}>{menuItem.formattedPrice}</p>
+            <p className="mt-5 text-sm leading-7 text-muted-foreground">{menuItem.description}</p>
 
-            {/* Price */}
-            <div className="flex items-baseline gap-3 flex-wrap">
-              {(isBridal || isBespoke) && (
-                <span style={{ fontFamily: "var(--font-body)" }} className="text-xs text-muted-foreground uppercase tracking-widest self-end pb-1">
-                  Starting from
-                </span>
-              )}
-              <span style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-3xl md:text-4xl">
-                ₦{product.price.toLocaleString()}
-              </span>
-              {product.originalPrice && isRTW && (
-                <>
-                  <span style={{ fontFamily: "var(--font-body)" }} className="text-muted-foreground text-lg line-through">
-                    ₦{product.originalPrice.toLocaleString()}
-                  </span>
-                  <span className="bg-[#C9A96E] text-white text-xs px-2 py-0.5" style={{ fontFamily: "var(--font-body)" }}>
-                    Save ₦{(product.originalPrice - product.price).toLocaleString()}
-                  </span>
-                </>
-              )}
-            </div>
-
-            <div className="h-px bg-border" />
-
-            {/* Size selector (RTW only) OR consultation flow card (Bridal/Bespoke) */}
-            {isRTW ? (
-              <div ref={sizeSectionRef} className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <p style={{ fontFamily: "var(--font-body)" }} className="text-sm text-foreground uppercase tracking-widest">
-                    Select Size
-                    {sizeError && (
-                      <span className="ml-2 text-[#c0392b] normal-case tracking-normal text-xs" role="alert">
-                        — please choose a size first
-                      </span>
-                    )}
-                  </p>
-                  <button
-                    style={{ fontFamily: "var(--font-body)" }}
-                    className="text-xs text-muted-foreground underline underline-offset-2 cursor-pointer hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-                    onClick={() => setSizeGuideOpen((open) => !open)}
-                    aria-expanded={sizeGuideOpen}
-                  >
-                    Size Guide
-                  </button>
-                </div>
-                <div className="flex gap-2 flex-wrap" role="group" aria-label="Select size">
-                  {SIZES.map((size) => (
-                    <button
-                      key={size}
-                      onClick={() => { setSelectedSize(size === selectedSize ? null : size); setSizeError(false); }}
-                      aria-pressed={selectedSize === size}
-                      aria-label={`Size ${size}`}
-                      className={`w-12 h-12 text-sm border transition-all cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E] ${
-                        selectedSize === size
-                          ? "border-foreground bg-foreground text-background"
-                          : sizeError
-                          ? "border-[#c0392b] text-foreground"
-                          : "border-border text-foreground hover:border-foreground"
-                      }`}
-                      style={{ fontFamily: "var(--font-body)" }}
-                    >
-                      {size}
-                    </button>
-                  ))}
-                </div>
-                <AnimatePresence>
-                  {sizeGuideOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="overflow-hidden"
-                    >
-                      <div ref={sizeGuideRef} className="bg-[#F5F3EF] border border-border p-3 text-xs text-muted-foreground leading-relaxed">
-                        <p style={{ fontFamily: "var(--font-body)" }}>
-                          XS-XL follows standard ready-to-wear sizing. If you are between sizes, choose the larger size
-                          and confirm your bust, waist, and hip measurements on WhatsApp before dispatch.
-                        </p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
-            ) : (
-              /* Consultation process card */
-              <div className="bg-[#F5F3EF] border border-border p-4 space-y-4">
-                <p
-                  style={{ fontFamily: "var(--font-body)", letterSpacing: "0.15em" }}
-                  className="text-xs uppercase text-[#C9A96E]"
-                >
-                  {isBridal ? "Bridal Consultation Process" : "Bespoke Order Process"}
-                </p>
-                <div className="grid grid-cols-2 gap-2.5">
-                  {CONSULTATION_STEPS.map((step, i) => (
-                    <div key={i} className="flex gap-2 items-start">
-                      <div className="w-6 h-6 bg-[#C9A96E]/15 text-[#C9A96E] flex items-center justify-center flex-shrink-0 mt-0.5">
-                        {step.icon}
-                      </div>
-                      <div>
-                        <p style={{ fontFamily: "var(--font-body)" }} className="text-xs text-foreground font-medium">
-                          {step.title}
-                        </p>
-                        <p style={{ fontFamily: "var(--font-body)" }} className="text-[11px] text-muted-foreground leading-relaxed">
-                          {step.desc}
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="pt-1 border-t border-border flex items-center gap-2">
-                  <Calendar size={13} className="text-muted-foreground" aria-hidden="true" />
-                  <span style={{ fontFamily: "var(--font-body)" }} className="text-xs text-muted-foreground">
-                    {isBridal ? "6–10 week production · Fitting included" : "4–8 week turnaround · Delivery nationwide"}
-                  </span>
-                </div>
-              </div>
-            )}
-
-            {/* Description */}
-            <div className="space-y-3">
-              <p style={{ fontFamily: "var(--font-body)" }} className="text-sm text-foreground uppercase tracking-widest">
-                About This {isBridal ? "Gown" : isBespoke ? "Commission" : "Piece"}
-              </p>
-              <p style={{ fontFamily: "var(--font-body)" }} className="text-sm text-muted-foreground leading-relaxed">
-                {isBridal
-                  ? `The ${product.name} is a handcrafted bridal gown built for your most important day. Every detail — silhouette, fabric weight, finishing — is designed to make you feel extraordinary from first try-on to final dance.`
-                  : isBespoke
-                  ? `The ${product.name} is a made-to-measure commission built entirely around your measurements, vision, and occasion. You'll work directly with Renie O. from concept sketch to final fitting.`
-                  : `The ${product.name} is a ready-to-wear luxury piece — designed in-house and available for immediate order. Crafted with premium fabric and finished to designer standards.`}
-              </p>
-              <ul style={{ fontFamily: "var(--font-body)" }} className="text-xs text-muted-foreground space-y-1.5">
-                {(isBridal
-                  ? ["Handcrafted bridal couture — not mass produced", "Custom measurements & fitting session", "Premium imported bridal fabrics", "6–10 week production timeline"]
-                  : isBespoke
-                  ? ["Made-to-measure from scratch", "Fabric sourcing + design sketch approval", "Personal fitting session included", "4–8 week production · Nationwide delivery"]
-                  : ["Premium quality fabric — designer standard", "Available in XS–XL", "Fast nationwide delivery", "Designed & finished in Port Harcourt"]
-                ).map((point) => (
-                  <li key={point} className="flex items-start gap-2">
-                    <Check size={11} className="text-[#C9A96E] mt-0.5 flex-shrink-0" aria-hidden="true" />
-                    {point}
-                  </li>
-                ))}
+            <div className="mt-7 border-y border-border py-6">
+              <h2 className="text-2xl">What’s Included</h2>
+              <ul className="mt-4 grid gap-2 sm:grid-cols-2">
+                {menuItem.includes.map((entry) => <li key={entry} className="flex items-start gap-2 text-sm text-muted-foreground"><Check size={14} className="mt-1 shrink-0 text-[#9C6D35]" aria-hidden="true" />{entry}</li>)}
               </ul>
+              {menuItem.bonus?.length ? (
+                <div className="mt-5 border border-[#C58B42]/50 bg-[#EFE1CF] p-4"><p className="flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-[#9C6D35]"><Sparkles size={15} /> Bonus</p><p className="mt-2 text-lg">{menuItem.bonus.join(", ")}</p></div>
+              ) : null}
             </div>
 
-            {/* CTAs */}
-            <div className="space-y-2.5 pt-1">
-              {/* Primary: WhatsApp */}
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full bg-[#25D366] text-white flex items-center justify-center gap-2.5 py-4 text-sm uppercase tracking-widest hover:bg-[#1ebe57] transition-colors min-h-[52px]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <MessageCircle size={17} aria-hidden="true" />
-                {whatsappLabel}
-              </a>
-
-              {/* Secondary: Add to Cart (RTW only) */}
-              {isRTW && (
-                <button
-                  onClick={handleAddToCart}
-                  aria-label={addedToCart ? "Added to cart" : "Add to cart"}
-                  className={`w-full flex items-center justify-center gap-2 py-3.5 text-sm uppercase tracking-widest transition-all cursor-pointer border min-h-[52px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E] ${
-                    addedToCart
-                      ? "border-[#C9A96E] bg-[#C9A96E] text-white"
-                      : "border-foreground bg-transparent text-foreground hover:bg-foreground hover:text-background"
-                  }`}
-                  style={{ fontFamily: "var(--font-body)" }}
-                >
-                  {addedToCart
-                    ? <><Check size={16} aria-hidden="true" /> Added to Cart</>
-                    : <><ShoppingBag size={16} aria-hidden="true" /> Add to Cart</>}
-                </button>
-              )}
-
-              {/* Tertiary: Wishlist */}
-              <button
-                onClick={() => toggleWishlist(product)}
-                aria-label={wishlisted ? `Remove ${product.name} from favourites` : `Save ${product.name} to favourites`}
-                className={`w-full border py-3 text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all cursor-pointer min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E] ${
-                  wishlisted
-                    ? "border-[#C9A96E] text-[#C9A96E]"
-                    : "border-border text-muted-foreground hover:border-foreground hover:text-foreground"
-                }`}
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <Heart size={14} className={wishlisted ? "fill-[#C9A96E]" : ""} aria-hidden="true" />
-                {wishlisted ? "Saved to Favourites" : "Save to Favourites"}
+            <div className="mt-6 space-y-3">
+              <button onClick={addItem} className={`flex min-h-14 w-full cursor-pointer items-center justify-center gap-2 px-5 py-4 text-xs uppercase tracking-[0.14em] transition-colors ${added ? "bg-[#C58B42] text-[#12100E]" : "bg-[#12100E] text-[#F7EFE4] hover:bg-[#C58B42] hover:text-[#12100E]"}`} aria-label={added ? `${menuItem.name} added to order tray` : `Add ${menuItem.name} to order`}>
+                {added ? <><Check size={17} /> Added to Order</> : <><ShoppingBag size={17} /> Add to Order</>}
+              </button>
+              <ContactAction href={whatsappHref} className="flex min-h-14 w-full items-center justify-center gap-2 bg-[#25D366] px-5 py-4 text-xs uppercase tracking-[0.14em] text-white hover:bg-[#1ebe57]"><MessageCircle size={17} /> Pre-order on WhatsApp</ContactAction>
+              <button onClick={() => toggleSavedItem(menuItem)} className={`flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 border px-5 py-3 text-xs uppercase tracking-[0.14em] transition-colors ${saved ? "border-[#C58B42] text-[#9C6D35]" : "border-border text-muted-foreground hover:border-[#C58B42] hover:text-foreground"}`}>
+                <Heart size={15} className={saved ? "fill-[#C58B42] text-[#C58B42]" : ""} /> {saved ? "Saved" : "Save Item"}
               </button>
             </div>
 
-            {/* Trust badges */}
-            <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border">
-              {(isBridal
-                ? [{ icon: "✦", text: "Bridal Couture" }, { icon: "📐", text: "Custom Fit" }, { icon: "🇳🇬", text: "PHC Made" }]
-                : isBespoke
-                ? [{ icon: "✂️", text: "Made-to-Measure" }, { icon: "🎨", text: "Your Design" }, { icon: "🚚", text: "Nationwide" }]
-                : [{ icon: "✨", text: "Premium Quality" }, { icon: "🚚", text: "Fast Delivery" }, { icon: "🇳🇬", text: "PHC Designed" }]
-              ).map((b) => (
-                <div key={b.text} className="text-center space-y-1 py-2">
-                  <span className="text-xl" aria-hidden="true">{b.icon}</span>
-                  <p style={{ fontFamily: "var(--font-body)" }} className="text-[9px] text-muted-foreground uppercase tracking-wider">
-                    {b.text}
-                  </p>
-                </div>
-              ))}
+            <div className="mt-7 border border-border">
+              <button onClick={() => setGuideOpen((open) => !open)} aria-expanded={guideOpen} className="flex min-h-12 w-full cursor-pointer items-center justify-between px-4 text-left text-xs uppercase tracking-[0.14em]"><span className="flex items-center gap-2"><Users size={16} className="text-[#9C6D35]" /> Serving Guide</span><ChevronRight size={15} className={guideOpen ? "rotate-90" : ""} /></button>
+              <AnimatePresence>
+                {guideOpen ? <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden"><div className="border-t border-border bg-[#EFE1CF] p-4">{SERVING_GUIDE.map((guide) => <div key={guide.title} className="flex items-center justify-between gap-3 border-b border-border py-2 text-xs last:border-0"><span>{guide.title}</span><span className="text-right text-muted-foreground">{guide.detail}</span></div>)}</div></motion.div> : null}
+              </AnimatePresence>
             </div>
+
+            <p className="mt-5 text-xs leading-5 text-muted-foreground">Availability, final total, preparation time, pickup or delivery options, and payment details are confirmed directly with Otofe Grill.</p>
           </motion.div>
         </div>
       </div>
 
-      {/* Related products */}
-      {related.length > 0 && (
-        <section className="bg-[#F5F3EF] py-16 md:py-20" aria-label="Related products">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-2xl md:text-3xl mb-8">
-              More {product.category} Pieces
-            </h2>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6">
-              {related.map((p) => (
-                <ProductCard
-                  key={p.id}
-                  product={p}
-                  onViewDetails={(newId) => navigate(`/product/${newId}`)}
-                />
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
-
-      {/* Sticky mobile bottom bar */}
-      <div
-        className="fixed bottom-0 left-0 right-0 md:hidden z-40 bg-[#FAF8F5] border-t border-border"
-        style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-      >
-        <div className={`p-3 ${isRTW ? "grid grid-cols-2 gap-2" : ""}`}>
-          {isRTW ? (
-            <>
-              <button
-                onClick={handleAddToCart}
-                className={`flex items-center justify-center gap-1.5 py-3 text-xs uppercase tracking-wider transition-colors cursor-pointer min-h-[48px] ${
-                  addedToCart ? "bg-[#C9A96E] text-white" : "bg-foreground text-background"
-                }`}
-                style={{ fontFamily: "var(--font-body)" }}
-                aria-label={addedToCart ? "Added to cart" : "Add to cart"}
-              >
-                {addedToCart ? <><Check size={13} aria-hidden="true" /> Added</> : <><ShoppingBag size={13} aria-hidden="true" /> Add to Cart</>}
-              </button>
-              <a
-                href={waHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#25D366] text-white flex items-center justify-center gap-1.5 py-3 text-xs uppercase tracking-wider min-h-[48px]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <MessageCircle size={13} aria-hidden="true" /> WhatsApp
-              </a>
-            </>
-          ) : (
-            <a
-              href={waHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full bg-[#25D366] text-white flex items-center justify-center gap-2 py-3.5 text-xs uppercase tracking-widest min-h-[48px]"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              <MessageCircle size={15} aria-hidden="true" />
-              {whatsappLabel}
-            </a>
-          )}
+      <section className="bg-[#12100E] py-16 text-[#F7EFE4] md:py-20" aria-labelledby="related-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 id="related-heading" className="mb-8 text-3xl md:text-4xl">More from the Grill</h2>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">{related.map((item) => <MenuItemCard key={item.id} menuItem={item} onViewDetails={(nextSlug) => navigate(`/menu-item/${nextSlug}`)} />)}</div>
         </div>
+      </section>
+
+      <div className="fixed inset-x-0 bottom-0 z-40 grid grid-cols-2 gap-2 border-t border-border bg-[#F7EFE4] p-3 md:hidden" style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
+        <button onClick={addItem} className={`flex min-h-12 cursor-pointer items-center justify-center gap-1.5 text-[10px] uppercase tracking-[0.12em] ${added ? "bg-[#C58B42] text-[#12100E]" : "bg-[#12100E] text-[#F7EFE4]"}`}><ShoppingBag size={14} /> {added ? "Added" : "Add to Order"}</button>
+        <ContactAction href={whatsappHref} className="flex min-h-12 items-center justify-center gap-1.5 bg-[#25D366] text-[10px] uppercase tracking-[0.12em] text-white"><MessageCircle size={14} /> WhatsApp</ContactAction>
       </div>
     </div>
   );

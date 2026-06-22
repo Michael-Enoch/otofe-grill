@@ -1,16 +1,31 @@
 import type { SyntheticEvent } from "react";
 
-const FALLBACK_IMAGE =
-  "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAwIiBoZWlnaHQ9IjgwMCIgdmlld0JveD0iMCAwIDYwMCA4MDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgcm9sZT0iaW1nIiBhcmlhLWxhYmVsPSJJbWFnZSB1bmF2YWlsYWJsZSI+PHJlY3Qgd2lkdGg9IjYwMCIgaGVpZ2h0PSI4MDAiIGZpbGw9IiNGMEVERTgiLz48cmVjdCB4PSIxMDAiIHk9IjE0MCIgd2lkdGg9IjQwMCIgaGVpZ2h0PSI1MjAiIHJ4PSIxNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzlBOTZFIiBzdHJva2Utd2lkdGg9IjYiIG9wYWNpdHk9Ii41Ii8+PHBhdGggZD0iTTE1MCA1ODAgMjYwIDQyMGw4MCAxMDBsNjAtNzAgNTAxMzAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI0M5QTk2RSIgc3Ryb2tlLXdpZHRoPSI2IiBzdHJva2UtbGluZWNhcD0icm91bmQiIG9wYWNpdHk9Ii41Ii8+PGNpcmNsZSBjeD0iNDAwIiBjeT0iMjYwIiByPSI0MCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjQzlBOTZFIiBzdHJva2Utd2lkdGg9IjYiIG9wYWNpdHk9Ii41Ii8+PHRleHQgeD0iMzAwIiB5PSI3MTAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiM3QTc1NzAiIGZvbnQtZmFtaWx5PSJzZXJpZiIgZm9udC1zaXplPSIyNCI+UmVuaWUgTyBGYXNoaW9uPC90ZXh0Pjwvc3ZnPg==";
+const fallbackSvg = `
+<svg width="900" height="1100" viewBox="0 0 900 1100" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Otofe Grill image coming soon">
+  <rect width="900" height="1100" fill="#12100E"/>
+  <circle cx="450" cy="430" r="160" fill="none" stroke="#C58B42" stroke-width="3" opacity=".55"/>
+  <path d="M340 450h220M365 390c30-52 55-72 85-98 30 26 55 46 85 98M390 500c38 28 82 28 120 0" fill="none" stroke="#C58B42" stroke-width="10" stroke-linecap="round"/>
+  <path d="M415 310c-18-44 25-68 5-112 64 40 28 78 50 112" fill="none" stroke="#B94E26" stroke-width="12" stroke-linecap="round"/>
+  <text x="450" y="690" text-anchor="middle" fill="#F7EFE4" font-family="Georgia,serif" font-size="54">Otofe Grill</text>
+  <text x="450" y="750" text-anchor="middle" fill="#C58B42" font-family="Arial,sans-serif" font-size="20" letter-spacing="7">IMAGE COMING SOON</text>
+</svg>`;
 
-export function imageUrl(src: string, params: string): string {
-  if (src.startsWith("data:")) return src;
-  const separator = src.includes("?") ? "&" : "?";
-  return `${src}${separator}${params}`;
+const FALLBACK_IMAGE = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(fallbackSvg)}`;
+
+export function imageUrl(src: string, params = ""): string {
+  if (!src || src.startsWith("data:") || src.startsWith("/")) return src || FALLBACK_IMAGE;
+  if (!params) return src;
+  return `${src}${src.includes("?") ? "&" : "?"}${params}`;
 }
 
 export function handleImageError(event: SyntheticEvent<HTMLImageElement>) {
   const image = event.currentTarget;
   image.onerror = null;
   image.src = FALLBACK_IMAGE;
+}
+
+export function handleHeroImageError(event: SyntheticEvent<HTMLImageElement>) {
+  const image = event.currentTarget;
+  image.onerror = null;
+  image.style.display = "none";
 }

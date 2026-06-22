@@ -4,45 +4,45 @@
   --font-size: 16px;
   --font-display: 'Playfair Display', Georgia, serif;
   --font-body: 'Inter', -apple-system, sans-serif;
-  /* Warmer ivory base — more couture than clinical white */
-  --background: #FAF8F5;
-  --foreground: #181614;
+  /* Warm cream base for the premium grill identity */
+  --background: #F7EFE4;
+  --foreground: #15120F;
   --card: #FFFFFF;
-  --card-foreground: #181614;
+  --card-foreground: #15120F;
   --popover: #FFFFFF;
-  --popover-foreground: #181614;
-  --primary: #181614;
-  --primary-foreground: #FAF8F5;
-  --secondary: #F4F1EC;
-  --secondary-foreground: #181614;
-  --muted: #EDE9E3;
-  --muted-foreground: #78746E;
-  /* Gold accent — warm, not too yellow */
-  --accent: #C9A96E;
-  --accent-foreground: #181614;
+  --popover-foreground: #15120F;
+  --primary: #12100E;
+  --primary-foreground: #F7EFE4;
+  --secondary: #EFE1CF;
+  --secondary-foreground: #15120F;
+  --muted: #E7D7C2;
+  --muted-foreground: #75675C;
+  /* Burnt-gold accent with ember undertones */
+  --accent: #C58B42;
+  --accent-foreground: #15120F;
   --destructive: #c0392b;
   --destructive-foreground: #ffffff;
-  --border: #E5E0D8;
+  --border: #D9C4A8;
   --input: transparent;
-  --input-background: #F4F1EC;
-  --switch-background: #C9A96E;
+  --input-background: #EFE1CF;
+  --switch-background: #C58B42;
   --font-weight-medium: 500;
   --font-weight-normal: 400;
-  --ring: #C9A96E;
+  --ring: #C58B42;
   --chart-1: oklch(0.646 0.222 41.116);
   --chart-2: oklch(0.6 0.118 184.704);
   --chart-3: oklch(0.398 0.07 227.392);
   --chart-4: oklch(0.828 0.189 84.429);
   --chart-5: oklch(0.769 0.188 70.08);
   --radius: 0rem;
-  --sidebar: #F5F3EF;
-  --sidebar-foreground: #1C1C1C;
-  --sidebar-primary: #1C1C1C;
-  --sidebar-primary-foreground: #FAFAF8;
-  --sidebar-accent: #F0EDE8;
-  --sidebar-accent-foreground: #1C1C1C;
-  --sidebar-border: #E8E4DE;
-  --sidebar-ring: #C9A96E;
+  --sidebar: #EFE1CF;
+  --sidebar-foreground: #15120F;
+  --sidebar-primary: #12100E;
+  --sidebar-primary-foreground: #F7EFE4;
+  --sidebar-accent: #E7D7C2;
+  --sidebar-accent-foreground: #15120F;
+  --sidebar-border: #D9C4A8;
+  --sidebar-ring: #C58B42;
 }
 
 .dark {
@@ -135,6 +135,7 @@
     -moz-osx-font-smoothing: grayscale;
     /* Prevent horizontal scrollbar from any overflowing child */
     overflow-x: hidden;
+    min-width: 320px;
   }
 
   html {
@@ -143,7 +144,7 @@
     overflow-x: clip;
   }
 
-  /* Display font for headings — overridden by utility classes where needed */
+  /* Editorial display font for headings */
   h1, h2, h3 {
     font-family: var(--font-display);
     font-weight: 400;
@@ -196,7 +197,7 @@
   .h-screen-safe {
     height: 100vh;       /* fallback for older browsers */
     height: 100svh;      /* iOS/modern: excludes browser chrome */
-    min-height: 620px;   /* guard against very small embedded frames */
+    min-height: 600px;   /* guard against very small embedded frames */
   }
 
   /* Ensure tap highlight is suppressed on interactive elements for a cleaner mobile feel */

@@ -1,168 +1,61 @@
-import { Instagram, MessageCircle, MapPin } from "lucide-react";
+import { Instagram, Mail, MapPin, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router";
 import { BUSINESS, WA } from "../config";
+import { ContactAction } from "./ContactAction";
 
-const NAV_LINKS = [
-  { label: "All Collections", to: "/shop" },
-  { label: "Bridals", to: "/shop/Bridals" },
-  { label: "Bespoke", to: "/shop/Bespoke" },
-  { label: "Ready-to-Wear", to: "/shop/Ready-to-Wear" },
-  { label: "About Us", to: "/about" },
+const FOOTER_LINKS = [
+  { label: "Menu", to: "/menu" },
+  { label: "BBQ Platters", to: "/menu/bbq-platters" },
+  { label: "Grilled Fish", to: "/menu/grilled-fish" },
+  { label: "Grilled Chicken", to: "/menu/grilled-chicken" },
+  { label: "Catering & Events", to: "/menu/catering-events" },
+  { label: "About", to: "/about" },
 ] as const;
 
 export function Footer() {
   const navigate = useNavigate();
+  const emailHref = BUSINESS.emailLink("Otofe Grill enquiry", "Hello Otofe Grill, I’d like to make an enquiry.");
 
   return (
-    <footer className="bg-[#111111] text-[#FAF8F5]" role="contentinfo">
-      {/* Top gold accent line */}
-      <div className="h-px bg-gradient-to-r from-transparent via-[#C9A96E] to-transparent" aria-hidden="true" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-10 md:gap-8">
-
-          {/* Brand */}
-          <div className="md:col-span-2 space-y-5">
-            <div>
-              <h2
-                style={{ fontFamily: "var(--font-display)", letterSpacing: "0.08em" }}
-                className="text-3xl uppercase"
-              >
-                {BUSINESS.name}
-              </h2>
-              <p
-                style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }}
-                className="text-[#C9A96E] text-[10px] uppercase mt-1"
-              >
-                Luxury Womenswear · Port Harcourt
-              </p>
-            </div>
-
-            <div className="flex items-start gap-2 text-[#7A7570]">
-              <MapPin size={14} className="mt-0.5 flex-shrink-0 text-[#C9A96E]" aria-hidden="true" />
-              <address style={{ fontFamily: "var(--font-body)" }} className="text-sm not-italic">
-                {BUSINESS.location}
+    <footer id="contact" className="border-t border-[#C58B42]/40 bg-[#0D0C0A] text-[#F7EFE4]">
+      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-18 lg:px-8">
+        <div className="grid gap-10 md:grid-cols-12 md:gap-8">
+          <div className="md:col-span-5">
+            <h2 className="text-3xl leading-tight sm:text-4xl" style={{ fontFamily: "var(--font-display)" }}>
+              Otofe Kitchen<br /><span className="text-[#D7A45E]">BBQ & Grill</span>
+            </h2>
+            <div className="my-5 h-px w-40 bg-[#C58B42]" aria-hidden="true" />
+            <p className="max-w-sm text-sm leading-relaxed text-[#A79788]">{BUSINESS.tagline}</p>
+            {BUSINESS.location ? (
+              <address className="mt-5 flex items-start gap-2 text-sm not-italic text-[#A79788]">
+                <MapPin size={16} className="mt-0.5 shrink-0 text-[#C58B42]" aria-hidden="true" /> {BUSINESS.location}
               </address>
+            ) : null}
+            <div className="mt-6 flex gap-2">
+              <ContactAction href={WA.general()} label={`Chat with ${BUSINESS.name} on WhatsApp`} className="flex h-11 w-11 items-center justify-center border border-[#C58B42]/35 text-[#D7A45E] transition-colors hover:border-[#D7A45E] hover:bg-[#D7A45E] hover:text-[#12100E]"><MessageCircle size={18} aria-hidden="true" /></ContactAction>
+              <ContactAction href={emailHref} label={`Email ${BUSINESS.name}`} className="flex h-11 w-11 items-center justify-center border border-[#C58B42]/35 text-[#D7A45E] transition-colors hover:border-[#D7A45E] hover:bg-[#D7A45E] hover:text-[#12100E]"><Mail size={18} aria-hidden="true" /></ContactAction>
+              {BUSINESS.instagramUrl ? <ContactAction href={BUSINESS.instagramUrl} label={`Follow ${BUSINESS.name} on Instagram`} className="flex h-11 w-11 items-center justify-center border border-[#C58B42]/35 text-[#D7A45E] transition-colors hover:border-[#D7A45E] hover:bg-[#D7A45E] hover:text-[#12100E]"><Instagram size={18} aria-hidden="true" /></ContactAction> : null}
             </div>
-
-            <p style={{ fontFamily: "var(--font-body)" }} className="text-[#7A7570] text-sm leading-relaxed max-w-sm">
-              Port Harcourt's premier luxury womenswear designer. Crafting bespoke gowns, bridal couture, and ready-to-wear pieces for the modern Nigerian woman.
-            </p>
-
-            <div className="flex items-center gap-1 flex-wrap">
-              {["BRIDALS", "BESPOKE", "RTW"].map((tag, i) => (
-                <span
-                  key={tag}
-                  style={{ fontFamily: "var(--font-body)", letterSpacing: "0.15em" }}
-                  className={`text-[10px] px-2.5 py-1 ${
-                    i === 0
-                      ? "bg-[#C9A96E]/20 text-[#C9A96E]"
-                      : i === 1
-                      ? "bg-[#FAF8F5]/10 text-[#FAF8F5]/70"
-                      : "bg-[#2A2A2A] text-[#7A7570]"
-                  }`}
-                >
-                  {tag}
-                </span>
-              ))}
-            </div>
-
-            <nav aria-label="Social media" className="flex gap-4 pt-1">
-              <a
-                href={BUSINESS.instagramUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Follow Renie O Fashion on Instagram"
-                className="text-[#7A7570] hover:text-[#C9A96E] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-              >
-                <Instagram size={19} aria-hidden="true" />
-              </a>
-              <a
-                href={BUSINESS.whatsappBase}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Chat with Renie O Fashion on WhatsApp"
-                className="text-[#7A7570] hover:text-[#C9A96E] transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-              >
-                <MessageCircle size={19} aria-hidden="true" />
-              </a>
-            </nav>
           </div>
 
-          {/* Navigation */}
-          <div className="space-y-5">
-            <h3
-              style={{ fontFamily: "var(--font-body)", letterSpacing: "0.2em" }}
-              className="text-xs uppercase text-[#C9A96E]"
-            >
-              Collections
-            </h3>
-            <nav aria-label="Collections navigation">
-              <ul className="space-y-3">
-                {NAV_LINKS.map((l) => (
-                  <li key={l.label}>
-                    <button
-                      onClick={() => navigate(l.to)}
-                      className="text-[#7A7570] hover:text-[#FAF8F5] text-sm transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E] focus-visible:outline-offset-2"
-                      style={{ fontFamily: "var(--font-body)" }}
-                    >
-                      {l.label}
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+          <div className="md:col-span-3 md:border-l md:border-[#C58B42]/25 md:pl-8">
+            <h3 className="mb-5 text-[10px] uppercase tracking-[0.2em] text-[#D7A45E]">Explore</h3>
+            <nav aria-label="Footer navigation"><ul className="space-y-3">{FOOTER_LINKS.map((link) => <li key={link.label}><button onClick={() => navigate(link.to)} className="cursor-pointer text-sm text-[#A79788] transition-colors hover:text-[#F7EFE4]">{link.label}</button></li>)}</ul></nav>
           </div>
 
-          {/* Contact */}
-          <div className="space-y-5">
-            <h3
-              style={{ fontFamily: "var(--font-body)", letterSpacing: "0.2em" }}
-              className="text-xs uppercase text-[#C9A96E]"
-            >
-              Work With Us
-            </h3>
-            <div className="space-y-4">
-              <div className="space-y-1">
-                <p style={{ fontFamily: "var(--font-body)" }} className="text-[#7A7570] text-xs uppercase tracking-widest">
-                  Bridal Consultations
-                </p>
-                <p style={{ fontFamily: "var(--font-body)" }} className="text-[#9A9690] text-sm">
-                  Book via WhatsApp for a personal session with our designer.
-                </p>
-              </div>
-              <div className="space-y-1">
-                <p style={{ fontFamily: "var(--font-body)" }} className="text-[#7A7570] text-xs uppercase tracking-widest">
-                  Bespoke Orders
-                </p>
-                <p style={{ fontFamily: "var(--font-body)" }} className="text-[#9A9690] text-sm">
-                  4–8 week turnaround · Available nationwide
-                </p>
-              </div>
-              <a
-                href={WA.general()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 bg-[#25D366] text-white text-xs px-4 py-2.5 hover:bg-[#1ebe57] transition-colors mt-1 min-h-[44px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <MessageCircle size={14} aria-hidden="true" /> Chat on WhatsApp
-              </a>
-              <p style={{ fontFamily: "var(--font-body)" }} className="text-[#4A4A46] text-xs">
-                Mon–Sat · 9am–7pm WAT
-              </p>
+          <div className="md:col-span-4">
+            <h3 className="mb-5 text-[10px] uppercase tracking-[0.2em] text-[#D7A45E]">Pre-orders & Enquiries</h3>
+            <p className="mb-5 text-sm leading-relaxed text-[#A79788]">Pre-order a menu item or ask about catering, events, and private BBQ experiences.</p>
+            <div className="space-y-3">
+              <ContactAction href={WA.catering()} className="flex min-h-12 w-full items-center justify-center gap-2 bg-[#C58B42] px-5 py-3 text-xs uppercase tracking-[0.14em] text-[#12100E] transition-colors hover:bg-[#D7A45E]"><MessageCircle size={15} aria-hidden="true" /> Book Catering</ContactAction>
+              <ContactAction href={emailHref} className="flex min-h-12 w-full items-center justify-center gap-2 border border-[#C58B42]/45 px-5 py-3 text-xs uppercase tracking-[0.14em] text-[#D7A45E] transition-colors hover:border-[#D7A45E] hover:text-[#F7EFE4]"><Mail size={15} aria-hidden="true" /> Email Otofe Grill</ContactAction>
             </div>
           </div>
         </div>
 
-        {/* Bottom bar */}
-        <div className="mt-16 pt-8 border-t border-[#1E1E1E] flex flex-col md:flex-row justify-between items-center gap-4">
-          <p style={{ fontFamily: "var(--font-body)" }} className="text-[#3A3A36] text-xs">
-            © {new Date().getFullYear()} {BUSINESS.name}. {BUSINESS.location}. All rights reserved.
-          </p>
-          <p style={{ fontFamily: "var(--font-display)", letterSpacing: "0.15em" }} className="text-[#3A3A36] text-xs italic">
-            Crafted with precision. Worn with confidence.
-          </p>
+        <div className="mt-12 flex flex-col gap-2 border-t border-[#C58B42]/25 pt-6 text-[11px] text-[#6F6258] sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {BUSINESS.fullName}. All rights reserved.</p>
+          <p>Premium grills. Unforgettable experiences.</p>
         </div>
       </div>
     </footer>

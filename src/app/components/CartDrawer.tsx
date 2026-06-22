@@ -1,58 +1,61 @@
-import { useState, useEffect } from "react";
-import { X, Plus, Minus, Trash2, MessageCircle, ShoppingBag, Heart } from "lucide-react";
-import { motion, AnimatePresence } from "motion/react";
+import { useEffect, useState } from "react";
+import { Heart, MessageCircle, Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useNavigate } from "react-router";
-import { useShop } from "../context/ShopContext";
 import { formatPrice, WA } from "../config";
+import { useShop } from "../context/ShopContext";
 import { handleImageError, imageUrl } from "../lib/images";
+import { ContactAction } from "./ContactAction";
 
 interface CartDrawerProps {
   open: boolean;
   onClose: () => void;
-  /** Which tab to show when the drawer opens. Defaults to "cart". */
   defaultTab?: "cart" | "wishlist";
 }
 
 export function CartDrawer({ open, onClose, defaultTab = "cart" }: CartDrawerProps) {
   const navigate = useNavigate();
-  const { cart, wishlist, removeFromCart, updateQty, clearCart, cartTotal, toggleWishlist } = useShop();
+  const {
+    orderTray,
+    savedItems,
+    removeFromOrder,
+    updateQuantity,
+    clearOrder,
+    orderTotal,
+    toggleSavedItem,
+  } = useShop();
   const [activeTab, setActiveTab] = useState<"cart" | "wishlist">(defaultTab);
 
-  // Sync active tab whenever the drawer opens with a new defaultTab
   useEffect(() => {
     if (open) setActiveTab(defaultTab);
   }, [open, defaultTab]);
 
-  const whatsappLines = cart
-    .map((i) => `• ${i.product.name} (Size: ${i.size}) x${i.quantity} - ${formatPrice(i.product.price * i.quantity)}`)
+  const whatsappLines = orderTray
+    .map(({ menuItem, quantity }) => `• ${menuItem.name} × ${quantity} — ${formatPrice(menuItem.price * quantity)}`)
     .join("\n");
 
-  const goToProduct = (id: number) => {
-    navigate(`/product/${id}`);
+  const viewItem = (slug: string) => {
+    navigate(`/menu-item/${slug}`);
     onClose();
   };
 
-  const goToShop = () => {
-    navigate("/shop");
+  const browseMenu = () => {
+    navigate("/menu");
     onClose();
   };
 
   return (
     <AnimatePresence>
-      {open && (
+      {open ? (
         <>
-          {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-[60] bg-[#1C1C1C]/40 backdrop-blur-sm"
+            className="fixed inset-0 z-[60] bg-[#12100E]/60 backdrop-blur-sm"
             onClick={onClose}
             aria-hidden="true"
           />
-
-          {/* Drawer panel */}
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
@@ -60,213 +63,110 @@ export function CartDrawer({ open, onClose, defaultTab = "cart" }: CartDrawerPro
             transition={{ type: "tween", duration: 0.28 }}
             role="dialog"
             aria-modal="true"
-            aria-label={activeTab === "cart" ? "Shopping cart" : "Saved items"}
-            className="fixed top-0 right-0 bottom-0 z-[70] w-full max-w-sm bg-[#FAF8F5] flex flex-col shadow-2xl"
+            aria-label={activeTab === "cart" ? "Order tray" : "Saved items"}
+            className="fixed inset-y-0 right-0 z-[70] flex w-full max-w-sm flex-col bg-[#F7EFE4] shadow-2xl"
           >
-            {/* ── Header ── */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-border flex-shrink-0">
-              <div className="flex gap-1" role="tablist">
-                {(["cart", "wishlist"] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    role="tab"
-                    aria-selected={activeTab === tab}
-                    onClick={() => setActiveTab(tab)}
-                    className={`text-xs uppercase tracking-widest px-3 py-1.5 transition-colors cursor-pointer ${
-                      activeTab === tab
-                        ? "bg-foreground text-background"
-                        : "text-muted-foreground hover:text-foreground"
-                    }`}
-                    style={{ fontFamily: "var(--font-body)" }}
-                  >
-                    {tab === "cart"
-                      ? `Cart (${cart.reduce((s, i) => s + i.quantity, 0)})`
-                      : `Saved (${wishlist.length})`}
-                  </button>
-                ))}
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3 sm:px-5">
+              <div className="flex gap-1" role="tablist" aria-label="Order tray tabs">
+                <button
+                  role="tab"
+                  aria-selected={activeTab === "cart"}
+                  onClick={() => setActiveTab("cart")}
+                  className={`min-h-10 cursor-pointer px-3 text-[10px] uppercase tracking-[0.14em] ${activeTab === "cart" ? "bg-[#12100E] text-[#F7EFE4]" : "text-muted-foreground"}`}
+                >
+                  Order Tray ({orderTray.reduce((sum, item) => sum + item.quantity, 0)})
+                </button>
+                <button
+                  role="tab"
+                  aria-selected={activeTab === "wishlist"}
+                  onClick={() => setActiveTab("wishlist")}
+                  className={`min-h-10 cursor-pointer px-3 text-[10px] uppercase tracking-[0.14em] ${activeTab === "wishlist" ? "bg-[#12100E] text-[#F7EFE4]" : "text-muted-foreground"}`}
+                >
+                  Saved ({savedItems.length})
+                </button>
               </div>
-              <button
-                onClick={onClose}
-                aria-label="Close drawer"
-                className="text-muted-foreground hover:text-foreground transition-colors cursor-pointer p-2 -mr-1 min-w-[44px] min-h-[44px] flex items-center justify-center"
-              >
+              <button onClick={onClose} aria-label="Close drawer" className="flex h-11 w-11 cursor-pointer items-center justify-center text-muted-foreground hover:text-foreground">
                 <X size={20} aria-hidden="true" />
               </button>
             </div>
 
-            {/* ── Body ── */}
             <div className="flex-1 overflow-y-auto" role="tabpanel">
               {activeTab === "cart" ? (
-                cart.length === 0 ? (
-                  /* Empty cart */
-                  <div className="flex flex-col items-center justify-center h-full gap-4 px-6 py-12 text-center">
-                    <ShoppingBag size={48} className="text-muted-foreground/25" aria-hidden="true" />
-                    <p style={{ fontFamily: "var(--font-display)" }} className="text-xl text-foreground">
-                      Your cart is empty
-                    </p>
-                    <p style={{ fontFamily: "var(--font-body)" }} className="text-sm text-muted-foreground">
-                      Browse our collections and add pieces you love.
-                    </p>
-                    <button
-                      onClick={goToShop}
-                      className="mt-2 bg-foreground text-background text-xs uppercase tracking-widest px-6 py-3 cursor-pointer hover:bg-[#C9A96E] transition-colors min-h-[44px]"
-                      style={{ fontFamily: "var(--font-body)" }}
-                    >
-                      Browse Collection
-                    </button>
-                  </div>
-                ) : (
-                  /* Cart items */
+                orderTray.length ? (
                   <div className="divide-y divide-border">
-                    {cart.map((item) => (
-                      <div key={`${item.product.id}-${item.size}`} className="flex gap-3 p-4">
-                        <button
-                          onClick={() => goToProduct(item.product.id)}
-                          className="w-16 h-20 flex-shrink-0 overflow-hidden bg-[#F0EDE8] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-                          aria-label={`View ${item.product.name}`}
-                        >
-                          <img
-                            src={imageUrl(item.product.image, "w=128&h=160&fit=crop&auto=format")}
-                            alt={item.product.name}
-                            className="w-full h-full object-cover"
-                            loading="lazy"
-                            decoding="async"
-                            onError={handleImageError}
-                          />
+                    {orderTray.map(({ menuItem, quantity }) => (
+                      <div key={menuItem.id} className="flex gap-3 p-4">
+                        <button onClick={() => viewItem(menuItem.slug)} className="h-24 w-20 shrink-0 cursor-pointer overflow-hidden bg-[#12100E] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C58B42]" aria-label={`View ${menuItem.name}`}>
+                          <img src={imageUrl(menuItem.image)} alt={menuItem.alt} className="h-full w-full object-cover" loading="lazy" onError={handleImageError} />
                         </button>
-                        <div className="flex-1 min-w-0 space-y-1">
-                          <p style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-sm leading-snug line-clamp-2">
-                            {item.product.name}
-                          </p>
-                          <p style={{ fontFamily: "var(--font-body)" }} className="text-xs text-muted-foreground">
-                            Size: {item.size}
-                          </p>
-                          <p style={{ fontFamily: "var(--font-body)" }} className="text-sm text-foreground">
-                            ₦{(item.product.price * item.quantity).toLocaleString()}
-                          </p>
-                          <div className="flex items-center gap-2 pt-1">
-                            <button
-                              onClick={() => updateQty(item.product.id, item.size, -1)}
-                              aria-label="Decrease quantity"
-                              className="w-8 h-8 border border-border flex items-center justify-center hover:border-foreground transition-colors cursor-pointer"
-                            >
-                              <Minus size={12} aria-hidden="true" />
+                        <div className="min-w-0 flex-1">
+                          <p className="text-[10px] uppercase tracking-[0.14em] text-[#9C6D35]">{menuItem.category}</p>
+                          <p className="line-clamp-2 text-base leading-tight" style={{ fontFamily: "var(--font-display)" }}>{menuItem.name}</p>
+                          <p className="mt-1 text-sm">{formatPrice(menuItem.price * quantity)}</p>
+                          <div className="mt-2 flex items-center gap-2">
+                            <button onClick={() => updateQuantity(menuItem.id, -1)} aria-label={`Decrease ${menuItem.name} quantity`} className="flex h-9 w-9 cursor-pointer items-center justify-center border border-border hover:border-[#C58B42] disabled:cursor-not-allowed disabled:opacity-40" disabled={quantity <= 1}>
+                              <Minus size={13} aria-hidden="true" />
                             </button>
-                            <span
-                              style={{ fontFamily: "var(--font-body)" }}
-                              className="text-sm w-5 text-center"
-                              aria-live="polite"
-                              aria-label={`Quantity: ${item.quantity}`}
-                            >
-                              {item.quantity}
-                            </span>
-                            <button
-                              onClick={() => updateQty(item.product.id, item.size, 1)}
-                              aria-label="Increase quantity"
-                              className="w-8 h-8 border border-border flex items-center justify-center hover:border-foreground transition-colors cursor-pointer"
-                            >
-                              <Plus size={12} aria-hidden="true" />
+                            <span className="w-6 text-center text-sm" aria-live="polite">{quantity}</span>
+                            <button onClick={() => updateQuantity(menuItem.id, 1)} aria-label={`Increase ${menuItem.name} quantity`} className="flex h-9 w-9 cursor-pointer items-center justify-center border border-border hover:border-[#C58B42] disabled:cursor-not-allowed disabled:opacity-40" disabled={quantity >= 99}>
+                              <Plus size={13} aria-hidden="true" />
                             </button>
-                            <button
-                              onClick={() => removeFromCart(item.product.id, item.size)}
-                              aria-label={`Remove ${item.product.name} from cart`}
-                              className="ml-auto text-muted-foreground hover:text-foreground transition-colors cursor-pointer p-1"
-                            >
-                              <Trash2 size={15} aria-hidden="true" />
+                            <button onClick={() => removeFromOrder(menuItem.id)} aria-label={`Remove ${menuItem.name} from order tray`} className="ml-auto flex h-9 w-9 cursor-pointer items-center justify-center text-muted-foreground hover:text-[#B94E26]">
+                              <Trash2 size={16} aria-hidden="true" />
                             </button>
                           </div>
                         </div>
                       </div>
                     ))}
                   </div>
-                )
-              ) : (
-                /* Wishlist */
-                wishlist.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center h-full gap-4 px-6 py-12 text-center">
-                    <Heart size={48} className="text-muted-foreground/25" aria-hidden="true" />
-                    <p style={{ fontFamily: "var(--font-display)" }} className="text-xl text-foreground">
-                      No saved items
-                    </p>
-                    <p style={{ fontFamily: "var(--font-body)" }} className="text-sm text-muted-foreground">
-                      Tap the heart icon on any product to save it here.
-                    </p>
-                  </div>
                 ) : (
-                  <div className="grid grid-cols-2 gap-2 p-4">
-                    {wishlist.map((product) => (
-                      <div key={product.id} className="relative group">
-                        <button
-                          onClick={() => goToProduct(product.id)}
-                          className="w-full cursor-pointer text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-                          aria-label={`View ${product.name}`}
-                        >
-                          <div className="aspect-[3/4] overflow-hidden bg-[#F0EDE8]">
-                            <img
-                              src={imageUrl(product.image, "w=300&h=400&fit=crop&auto=format")}
-                              alt={product.name}
-                              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                              loading="lazy"
-                              decoding="async"
-                              onError={handleImageError}
-                            />
-                          </div>
-                          <p style={{ fontFamily: "var(--font-display)" }} className="text-sm text-foreground mt-1.5 truncate">
-                            {product.name}
-                          </p>
-                          <p style={{ fontFamily: "var(--font-body)" }} className="text-xs text-muted-foreground">
-                            ₦{product.price.toLocaleString()}
-                          </p>
-                        </button>
-                        <button
-                          onClick={() => toggleWishlist(product)}
-                          aria-label={`Remove ${product.name} from saved items`}
-                          className="absolute top-2 right-2 w-8 h-8 bg-white/80 flex items-center justify-center text-muted-foreground hover:text-foreground cursor-pointer hover:bg-white transition-colors"
-                        >
-                          <X size={13} aria-hidden="true" />
-                        </button>
-                      </div>
-                    ))}
+                  <div className="flex h-full flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+                    <ShoppingBag size={50} className="text-[#C58B42]/35" aria-hidden="true" />
+                    <p className="text-2xl" style={{ fontFamily: "var(--font-display)" }}>Your order tray is empty</p>
+                    <p className="max-w-xs text-sm text-muted-foreground">Explore the menu and add a premium grill experience to your order.</p>
+                    <button onClick={browseMenu} className="min-h-12 cursor-pointer bg-[#12100E] px-7 py-3 text-xs uppercase tracking-[0.14em] text-[#F7EFE4] hover:bg-[#C58B42] hover:text-[#12100E]">Browse Menu</button>
                   </div>
                 )
+              ) : savedItems.length ? (
+                <div className="grid grid-cols-2 gap-2 p-4">
+                  {savedItems.map((menuItem) => (
+                    <div key={menuItem.id} className="group relative">
+                      <button onClick={() => viewItem(menuItem.slug)} className="w-full cursor-pointer text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C58B42]">
+                        <div className="aspect-[4/5] overflow-hidden bg-[#12100E]"><img src={imageUrl(menuItem.image)} alt={menuItem.alt} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" loading="lazy" onError={handleImageError} /></div>
+                        <p className="mt-2 truncate text-sm" style={{ fontFamily: "var(--font-display)" }}>{menuItem.name}</p>
+                        <p className="text-xs text-muted-foreground">{menuItem.formattedPrice}</p>
+                      </button>
+                      <button onClick={() => toggleSavedItem(menuItem)} aria-label={`Remove ${menuItem.name} from saved items`} className="absolute right-2 top-2 flex h-10 w-10 cursor-pointer items-center justify-center bg-[#12100E]/85 text-[#F7EFE4] hover:text-[#C58B42]">
+                        <X size={14} aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="flex h-full flex-col items-center justify-center gap-4 px-6 py-12 text-center">
+                  <Heart size={50} className="text-[#C58B42]/35" aria-hidden="true" />
+                  <p className="text-2xl" style={{ fontFamily: "var(--font-display)" }}>No saved items yet</p>
+                  <p className="max-w-xs text-sm text-muted-foreground">Use the heart on any menu item to keep it here.</p>
+                </div>
               )}
             </div>
 
-            {/* ── Footer — cart only ── */}
-            {activeTab === "cart" && cart.length > 0 && (
-              <div
-                className="border-t border-border p-5 space-y-3 bg-[#FAF8F5] flex-shrink-0"
-                style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}
-              >
-                <div className="flex justify-between items-center">
-                  <span style={{ fontFamily: "var(--font-body)" }} className="text-sm text-muted-foreground uppercase tracking-widest">
-                    Total
-                  </span>
-                  <span style={{ fontFamily: "var(--font-display)" }} className="text-xl text-foreground">
-                    ₦{cartTotal.toLocaleString()}
-                  </span>
+            {activeTab === "cart" && orderTray.length ? (
+              <div className="shrink-0 space-y-3 border-t border-border bg-[#EFE1CF] p-5" style={{ paddingBottom: "max(1.25rem, env(safe-area-inset-bottom))" }}>
+                <div className="flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-[0.16em] text-muted-foreground">Menu subtotal</span>
+                  <span className="text-2xl" style={{ fontFamily: "var(--font-display)" }}>{formatPrice(orderTotal)}</span>
                 </div>
-                <a
-                  href={WA.cart(whatsappLines, cartTotal)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full bg-[#25D366] text-white flex items-center justify-center gap-2 py-4 text-sm uppercase tracking-widest hover:bg-[#1ebe57] transition-colors min-h-[52px]"
-                  style={{ fontFamily: "var(--font-body)" }}
-                >
-                  <MessageCircle size={17} aria-hidden="true" /> Order via WhatsApp
-                </a>
-                <button
-                  onClick={clearCart}
-                  className="w-full text-xs text-muted-foreground hover:text-foreground transition-colors cursor-pointer text-center py-2 min-h-[36px]"
-                  style={{ fontFamily: "var(--font-body)" }}
-                >
-                  Clear cart
-                </button>
+                <ContactAction href={WA.cart(whatsappLines, orderTotal)} className="flex min-h-13 w-full items-center justify-center gap-2 bg-[#25D366] px-4 py-4 text-xs uppercase tracking-[0.14em] text-white hover:bg-[#1ebe57]">
+                  <MessageCircle size={17} aria-hidden="true" /> Order on WhatsApp
+                </ContactAction>
+                <p className="text-center text-[11px] text-muted-foreground">Final availability and total are confirmed on WhatsApp.</p>
+                <button onClick={clearOrder} className="min-h-10 w-full cursor-pointer text-xs text-muted-foreground hover:text-foreground">Clear order tray</button>
               </div>
-            )}
+            ) : null}
           </motion.div>
         </>
-      )}
+      ) : null}
     </AnimatePresence>
   );
 }

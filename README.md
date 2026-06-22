@@ -1,100 +1,120 @@
-# Renie O Fashion Website
+# Otofe Grill Website Concept
 
-Production-ready Vite + React + TypeScript fashion showcase for a Nigerian luxury womenswear brand. The site supports bridal, bespoke, ready-to-wear browsing, wishlist/cart flows, and WhatsApp ordering.
+A frontend-only website demo for **Otofe Kitchen BBQ & Grill**. It presents the supplied grill menu, an upcoming-event countdown, event-video placeholders, catering and private-party experiences, Saved Items, a persistent Order Tray, and WhatsApp/email enquiry flows.
 
-## Tech Stack
+## Technology
 
 - Vite 8
 - React 18
-- TypeScript
+- **TypeScript**
 - Tailwind CSS 4
-- React Router hash routing for static hosting
+- React Router hash routing
+- Motion for restrained interface animation
 
-## Install
+## Install and Run
+
+Use npm for this project.
 
 ```bash
 npm install
-```
-
-Use npm for this project. Do not use pnpm.
-
-## Run Locally
-
-```bash
 npm run dev
 ```
 
-## Production Build
+Production checks:
 
 ```bash
 npm run typecheck
 npm run build
 npm run preview
+npm audit
 ```
 
-## Environment Variables
+## Business Configuration
 
-Copy `.env.example` to `.env` for local overrides.
+Copy `.env.example` to `.env` and add the public business details:
 
 ```bash
-VITE_BUSINESS_NAME="Renie O Fashion"
-VITE_BUSINESS_LOCATION="Port Harcourt, Rivers State, Nigeria"
-VITE_INSTAGRAM_HANDLE="renie_o_fashion"
-VITE_INSTAGRAM_URL="https://www.instagram.com/renie_o_fashion/"
-VITE_WHATSAPP_NUMBER="2348000000000"
+VITE_BUSINESS_NAME="Otofe Grill"
+VITE_BUSINESS_FULL_NAME="Otofe Kitchen BBQ & Grill"
+VITE_BUSINESS_WHATSAPP="2348012345678"
+VITE_BUSINESS_EMAIL="hello@example.com"
+VITE_BUSINESS_LOCATION="City, State, Nigeria"
+VITE_BUSINESS_INSTAGRAM="https://www.instagram.com/your_handle/"
 ```
 
-Before going live, replace the placeholder WhatsApp number with the real business number in international format, digits only, for example `2348012345678`.
+- WhatsApp must use international digits only, without `+`, spaces, or punctuation.
+- WhatsApp messages are URL encoded by the application.
+- Email actions use a configured `mailto:` link.
+- Missing WhatsApp or email values produce visibly disabled contact actions rather than unsafe placeholder destinations.
+- `.env` files are ignored by Git; do not commit private or production-only values.
 
-## Business Config
+## Menu and Images
 
-Runtime business values are read in `src/app/config.ts`. Review these before deployment:
+The six supplied menu items live in `src/app/data/products.ts`. Category, price, description, includes, badge, tags, flags, image paths, and item-specific WhatsApp copy are kept in typed local data so a future data source can replace the catalog without rewriting the UI.
 
-- Business name
-- Business location
-- Instagram handle and URL
-- WhatsApp number
-- Product names, prices, categories, and real images in `src/app/data/products.ts`
+Menu and availability details must be confirmed with the client before launch. Catering, event, and private-party pricing is intentionally handled as a quote request.
 
-## Supabase Decision
+Product image fields point to optimized local demo photography in `public/images/placeholders/`. Replace these files with client-approved photography before launch; the application still retains a branded fallback for unavailable media.
 
-Supabase is intentionally not integrated in this build. The current site is a static showcase/shop with WhatsApp ordering, and it does not need payments, customer accounts, or a backend to run.
+Required final media includes:
 
-Future Supabase integration should use the existing product service boundary in `src/app/services/productService.ts` so UI components do not need to be rewritten. Add Supabase only when the business needs an admin-managed catalog/gallery or inquiry dashboard.
+- Hero, category, catering, private-party, and About imagery
+- Grill Night event imagery and event-video thumbnails
+- Solo, Odogwu, Faaji, Couple’s, chicken, and tilapia/croaker menu images
+- Optional hover/alternate images for each menu item
 
-Recommended future Supabase tables:
+## Events and Experiences
 
-- `products`
-- `gallery_items`
-- `inquiries`
-- `admin_profiles`
+The upcoming event is configured in `src/app/data/eventConfig.ts`. Its date is a demo placeholder and must be replaced with confirmed event information before launch. The countdown safely supports `upcoming`, `coming-soon`, and `ended` states.
 
-Required future security rules:
+Event highlight entries live in `src/app/data/eventVideos.ts`. Blank `videoUrl` fields intentionally show “Video coming soon”; add only client-approved public YouTube, Instagram, TikTok, or hosted-video links. External video links open safely in a new tab.
 
-- Enable RLS on every table.
-- Public users may read only active products and published gallery items.
-- Public users may insert validated inquiries only.
-- Public users must not update or delete products, gallery items, inquiries, or admin data.
-- Admin writes must be based on Supabase Auth plus `admin_profiles`, never frontend-only checks.
-- Never expose a `service_role` key in frontend code.
+Do not copy images from Instagram unless the client owns them and explicitly supplies or licenses them.
 
-No SQL migrations are included because Supabase was not integrated.
+## Routes and Deployment
 
-## Deployment
+Canonical routes use hash routing and work on static hosts without server rewrite rules:
 
-The app uses hash routing, so routes like `/#/shop` and `/#/product/1` work on static hosts without rewrite rules.
+- `/#/`
+- `/#/menu`
+- `/#/menu/bbq-platters`
+- `/#/menu-item/solo-platter`
+- `/#/about`
 
-Vercel or Netlify settings:
+Legacy `/#/shop/...` and `/#/product/:id` links redirect to canonical menu routes.
+
+For Vercel, Netlify, or another static host:
 
 - Build command: `npm run build`
 - Output directory: `dist`
-- Node: 24 or another modern version supported by Vite 8
+- Use a Node version supported by Vite 8 and the `package.json` engines field
+- Add the `VITE_BUSINESS_*` variables in the hosting dashboard
 
-## Notes
+## Admin Dashboard Decision
 
-- Online card payments are not included.
-- Customer login is not included.
-- `.env` is ignored by git; `.env.example` is safe to commit.
-- `npm audit` should remain clean before deployment.
-- The current build may warn that the main chunk is over 500 kB because the Figma-generated bundle includes a broad UI dependency set. This is a performance optimization target, not a build failure.
-  
+An admin dashboard is **not required for this version**. A six-item static catalog with WhatsApp pre-ordering is sufficient for a client-ready first concept and avoids unnecessary database, authentication, backend, and security overhead.
+
+A future dashboard becomes justified if staff need to update menu items, prices, daily availability, upcoming events, countdown dates, catering packages, gallery/video highlights, enquiries, or event bookings frequently without editing code. That dashboard could manage catalog content, availability, event schedules, packages, media uploads, enquiry status, booking details, and staff permissions.
+
+The current version keeps the following local and static:
+
+- Menu and category data
+- Homepage and About content
+- Placeholder testimonial content
+- Upcoming-event and event-video data
+- Image paths
+- Public business configuration
+- Browser-local Order Tray and Saved Items
+
+The existing service boundary in `src/app/services/productService.ts` is the intended integration point for a future API, Supabase project, or CMS. No database schema, private keys, login, payment flow, or admin code is included now.
+
+## Launch Checklist
+
+- Real WhatsApp Business number
+- Real email address
+- Confirmed menu prices and availability
+- Licensed food photography
+- Final business location
+- Instagram URL
+- Domain name
+- Approved testimonials and final business copy

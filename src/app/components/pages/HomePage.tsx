@@ -1,624 +1,206 @@
 import { motion } from "motion/react";
-import { MessageCircle, ChevronRight, Truck, Star, Shield, ArrowRight, Scissors, Sparkles, Heart } from "lucide-react";
+import {
+  ArrowRight,
+  BriefcaseBusiness,
+  CalendarDays,
+  ChefHat,
+  Clock3,
+  Flame,
+  Mail,
+  MessageCircle,
+  PartyPopper,
+  ShieldCheck,
+  Sparkles,
+  Users,
+  Utensils,
+} from "lucide-react";
 import { useNavigate } from "react-router";
-import { ProductCard } from "../ProductCard";
-import { LookbookCarousel } from "../LookbookCarousel";
-import { VideoReelGrid } from "../VideoReelGrid";
 import { BUSINESS, WA } from "../../config";
-import { COLLECTION_PILLARS, HOME_MEDIA } from "../../data/media";
-import type { ProductCategory } from "../../data/types";
-import { getReadyToWearBestSellers } from "../../services/productService";
-import { handleImageError, imageUrl } from "../../lib/images";
-
-const PILLAR_ICONS: Record<ProductCategory, JSX.Element> = {
-  Bridals: <Heart size={20} aria-hidden="true" />,
-  Bespoke: <Scissors size={20} aria-hidden="true" />,
-  "Ready-to-Wear": <Sparkles size={20} aria-hidden="true" />,
-};
+import { DEMO_TESTIMONIALS, HOME_CATEGORY_PANELS, SERVING_GUIDE, SITE_MEDIA } from "../../data/media";
+import { getCategorySlug, getFeaturedMenuItems } from "../../services/productService";
+import { handleHeroImageError, handleImageError, imageUrl } from "../../lib/images";
+import { ContactAction } from "../ContactAction";
+import { EventExperienceSection } from "../EventExperienceSection";
+import { EventVideoGallery } from "../EventVideoGallery";
+import { MenuItemCard } from "../ProductCard";
 
 const TRUST_ITEMS = [
-  {
-    icon: <MessageCircle size={22} aria-hidden="true" />,
-    title: "WhatsApp Orders",
-    desc: "Order and consult directly — fast, personal, no complicated checkout.",
-  },
-  {
-    icon: <Scissors size={22} aria-hidden="true" />,
-    title: "Made-to-Measure",
-    desc: "Every bespoke and bridal piece is crafted specifically to fit your body.",
-  },
-  {
-    icon: <Shield size={22} aria-hidden="true" />,
-    title: "Trusted Designer",
-    desc: "Port Harcourt's premier womenswear designer — quality you can feel.",
-  },
-  {
-    icon: <Truck size={22} aria-hidden="true" />,
-    title: "Nationwide Delivery",
-    desc: "Bespoke and ready-to-wear pieces shipped across Nigeria.",
-  },
-];
+  { icon: <Flame size={26} aria-hidden="true" />, title: "Freshly Grilled", text: "Prepared for bold, smoky flavour and a memorable finish." },
+  { icon: <ShieldCheck size={26} aria-hidden="true" />, title: "Premium Ingredients", text: "Thoughtful combinations of grills, sides, and signature sauce." },
+  { icon: <Users size={26} aria-hidden="true" />, title: "Made for Gatherings", text: "Platters and experiences designed to bring people together." },
+  { icon: <MessageCircle size={26} aria-hidden="true" />, title: "WhatsApp Pre-orders", text: "A direct way to confirm availability, timing, and order details." },
+] as const;
 
-const TESTIMONIALS = [
-  {
-    name: "Adaeze O.",
-    location: "Lagos",
-    tag: "Bridals",
-    text: "My wedding gown was beyond anything I imagined. Renie O understood my vision perfectly — I was in tears when I first tried it on.",
-    rating: 5,
-  },
-  {
-    name: "Fatima A.",
-    location: "Abuja",
-    tag: "Bespoke",
-    text: "I commissioned a bespoke gown for my sister's wedding. The craftsmanship, the fit, the detail — absolutely world class.",
-    rating: 5,
-  },
-  {
-    name: "Chiamaka E.",
-    location: "Port Harcourt",
-    tag: "Ready-to-Wear",
-    text: "Ordered the Noir Midi and I got stopped three times at the event. The quality feels designer-level at a very fair price.",
-    rating: 5,
-  },
-];
-
-const PROCESS_STEPS = [
-  { num: "01", title: "Consultation", desc: "We discuss your vision, occasion, style preferences, and measurements via WhatsApp or in-person." },
-  { num: "02", title: "Design & Sourcing", desc: "Fabrics are carefully selected. A design sketch is shared for your approval before cutting begins." },
-  { num: "03", title: "Fitting", desc: "You come in for a fitting session or we coordinate remotely. Adjustments are made until it's perfect." },
-  { num: "04", title: "Delivery", desc: "Your finished piece is packaged with care and delivered directly to you." },
-];
+const EVENT_TYPES = [
+  { icon: <ChefHat size={20} aria-hidden="true" />, label: "Catering" },
+  { icon: <CalendarDays size={20} aria-hidden="true" />, label: "Events" },
+  { icon: <BriefcaseBusiness size={20} aria-hidden="true" />, label: "Corporate Gatherings" },
+  { icon: <Users size={20} aria-hidden="true" />, label: "Family Occasions" },
+] as const;
 
 export function HomePage() {
   const navigate = useNavigate();
-  const rtw = getReadyToWearBestSellers(4);
+  const featuredItems = getFeaturedMenuItems(4);
+  const emailHref = BUSINESS.emailLink(
+    "Otofe Grill enquiry",
+    "Hello Otofe Grill, I’d like to enquire about your menu or catering services."
+  );
 
   return (
     <div className="bg-background">
-      {/* ── HERO ── */}
-      <section className="relative h-screen-safe overflow-hidden" aria-label="Hero">
-        <img
-          src={imageUrl(HOME_MEDIA.hero.src, "w=1800&h=1100&fit=crop&auto=format")}
-          alt={HOME_MEDIA.hero.alt}
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          decoding="async"
-          onError={handleImageError}
-        />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#1C1C1C]/60 via-[#1C1C1C]/30 to-[#1C1C1C]/70" aria-hidden="true" />
-
-        <div className="relative z-10 h-full flex flex-col">
-          <div className="flex-1 flex flex-col items-center justify-center text-center px-4">
-            <motion.div
-              initial={{ opacity: 0, y: 36 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-3xl"
-            >
-              <p
-                style={{ fontFamily: "var(--font-body)", letterSpacing: "0.35em" }}
-                className="text-[#C9A96E] text-[11px] uppercase mb-6"
-              >
-                Port Harcourt · Nigeria
-              </p>
-              <h1
-                style={{ fontFamily: "var(--font-display)" }}
-                className="text-[#FAF8F5] text-5xl sm:text-6xl md:text-7xl lg:text-8xl leading-[1.05] mb-5"
-              >
-                Renie O Fashion
-              </h1>
-              <p
-                style={{ fontFamily: "var(--font-body)", letterSpacing: "0.3em" }}
-                className="text-[#FAF8F5]/70 text-xs md:text-sm uppercase mb-10"
-              >
-                Luxury Womenswear · Bridals · Bespoke · Ready-to-Wear
-              </p>
-              <div className="flex flex-col sm:flex-row gap-3 justify-center w-full sm:w-auto">
-                <button
-                  onClick={() => navigate("/shop")}
-                  className="w-full sm:w-auto bg-[#FAF8F5] text-[#1C1C1C] text-xs uppercase tracking-widest px-8 py-4 hover:bg-[#C9A96E] hover:text-white transition-all duration-300 cursor-pointer min-h-[52px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-                  style={{ fontFamily: "var(--font-body)" }}
-                >
-                  Explore Collections
-                </button>
-                <a
-                  href={WA.bridalConsult()}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="w-full sm:w-auto border border-[#FAF8F5]/50 text-[#FAF8F5] text-xs uppercase tracking-widest px-8 py-4 hover:border-[#C9A96E] hover:text-[#C9A96E] transition-all duration-300 flex items-center justify-center gap-2 min-h-[52px]"
-                  style={{ fontFamily: "var(--font-body)" }}
-                >
-                  <MessageCircle size={14} aria-hidden="true" /> Book Consultation
-                </a>
-              </div>
-            </motion.div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ delay: 1.4 }}
-            className="pb-8 flex justify-center"
-            aria-hidden="true"
-          >
-            <div className="flex flex-col items-center gap-2">
-              <div className="w-px h-10 bg-white/30 animate-pulse" />
-              <span style={{ fontFamily: "var(--font-body)", letterSpacing: "0.2em" }} className="text-white/40 text-[9px] uppercase">
-                Scroll
-              </span>
+      <section className="relative flex min-h-[700px] items-center overflow-hidden bg-[#12100E] pt-16 text-[#F7EFE4] md:min-h-[760px] md:pt-20" aria-label="Otofe Grill introduction">
+        <img src={imageUrl(SITE_MEDIA.hero.src)} alt={SITE_MEDIA.hero.alt} className="absolute inset-0 h-full w-full object-cover" decoding="async" fetchPriority="high" onError={handleHeroImageError} />
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(18,16,14,0.28)_0%,rgba(18,16,14,0.78)_75%)]" aria-hidden="true" />
+        <div className="relative z-10 mx-auto w-full max-w-6xl px-4 py-16 text-center sm:px-6 lg:px-8">
+          <motion.div initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.85, ease: [0.22, 1, 0.36, 1] }}>
+            <h1 className="mx-auto max-w-5xl text-[clamp(2.55rem,7.2vw,6.25rem)] leading-[0.98] tracking-[-0.035em]">
+              Where Premium Grills Meet Unforgettable <span className="text-[#D7A45E]">Experiences</span>
+            </h1>
+            <p className="mx-auto mt-7 max-w-2xl text-sm leading-7 text-[#D1C5B7] sm:text-base">
+              Luxury BBQ platters, grilled tilapia, catfish, chicken, catering, events, and private parties — crafted for unforgettable moments.
+            </p>
+            <div className="mx-auto mt-9 flex max-w-xl flex-col justify-center gap-3 sm:flex-row">
+              <ContactAction href={WA.general()} className="flex min-h-14 flex-1 items-center justify-center gap-2 bg-[#C58B42] px-7 py-4 text-xs uppercase tracking-[0.13em] text-[#12100E] transition-colors hover:bg-[#D7A45E]">
+                <MessageCircle size={17} aria-hidden="true" /> Pre-order on WhatsApp
+              </ContactAction>
+              <button onClick={() => navigate("/menu")} className="min-h-14 flex-1 cursor-pointer border border-[#C58B42] px-7 py-4 text-xs uppercase tracking-[0.13em] text-[#D7A45E] transition-colors hover:bg-[#C58B42] hover:text-[#12100E]">
+                View Menu
+              </button>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* ── THREE SERVICE PILLARS ── */}
-      <section aria-label="Our collections">
-        <div className="grid grid-cols-1 md:grid-cols-3">
-          {COLLECTION_PILLARS.map((p, i) => (
+      <section aria-label="Featured menu categories" className="border-y border-[#C58B42]/50 bg-[#12100E]">
+        <div className="grid md:grid-cols-3">
+          {HOME_CATEGORY_PANELS.map((panel, index) => (
             <motion.button
-              key={p.key}
+              key={panel.category}
               initial={{ opacity: 0 }}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
-              transition={{ delay: i * 0.15 }}
-              onClick={() => navigate(`/shop/${p.key}`)}
-              aria-label={`Browse ${p.title} — ${p.sub}`}
-              className="group relative overflow-hidden aspect-[4/3] md:aspect-auto md:h-[75vh] cursor-pointer focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#C9A96E] focus-visible:outline-offset-0"
+              transition={{ delay: index * 0.08 }}
+              onClick={() => navigate(`/menu/${getCategorySlug(panel.category)}`)}
+              className="group relative aspect-[16/8.5] cursor-pointer overflow-hidden border-[#C58B42]/50 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D7A45E] md:aspect-[4/3] md:border-r md:last:border-r-0"
+              aria-label={`Browse ${panel.title}`}
             >
-              <img
-                src={imageUrl(p.image.src, "w=900&h=1200&fit=crop&auto=format")}
-                alt={p.image.alt}
-                className="w-full h-full object-cover object-top transition-transform duration-1000 group-hover:scale-105"
-                loading="lazy"
-                decoding="async"
-                onError={handleImageError}
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#1C1C1C]/85 via-[#1C1C1C]/20 to-transparent" aria-hidden="true" />
-              <div className="absolute inset-x-0 bottom-0 p-6 md:p-8 text-left">
-                <div className="flex items-center gap-2 mb-3 text-[#C9A96E]">
-                  {PILLAR_ICONS[p.key]}
-                  <span style={{ fontFamily: "var(--font-body)", letterSpacing: "0.2em" }} className="text-[10px] uppercase">
-                    {p.key}
-                  </span>
-                </div>
-                <h2 style={{ fontFamily: "var(--font-display)" }} className="text-[#FAF8F5] text-3xl md:text-4xl mb-2">
-                  {p.title}
-                </h2>
-                <p style={{ fontFamily: "var(--font-body)" }} className="text-[#FAF8F5]/70 text-sm mb-5">
-                  {p.sub}
-                </p>
-                <span
-                  className="flex items-center gap-2 text-xs uppercase tracking-widest text-[#C9A96E]"
-                  style={{ fontFamily: "var(--font-body)" }}
-                  aria-hidden="true"
-                >
-                  {p.cta} <ArrowRight size={14} />
-                </span>
-              </div>
+              <img src={imageUrl(panel.image.src)} alt={panel.image.alt} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" onError={handleImageError} />
+              <div className="absolute inset-0 bg-gradient-to-t from-[#12100E]/90 via-[#12100E]/20 to-transparent" aria-hidden="true" />
+              <span className="absolute inset-x-0 bottom-0 flex items-center justify-between p-5 text-2xl text-[#F7EFE4] sm:p-7 sm:text-3xl">
+                <span style={{ fontFamily: "var(--font-display)" }}>{panel.title}</span>
+                <ArrowRight className="text-[#D7A45E] transition-transform group-hover:translate-x-1" aria-hidden="true" />
+              </span>
             </motion.button>
           ))}
         </div>
       </section>
 
-      {/* ── LOOKBOOK CAROUSEL ── */}
-      <LookbookCarousel />
-
-      {/* ── BESPOKE PROCESS ── */}
-      <section className="py-20 md:py-28 bg-[#1C1C1C]" aria-labelledby="process-heading">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <p style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }} className="text-[#C9A96E] text-xs uppercase mb-3">
-              The Renie O Process
-            </p>
-            <h2 id="process-heading" style={{ fontFamily: "var(--font-display)" }} className="text-[#FAF8F5] text-3xl md:text-5xl">
-              How Bespoke Works
-            </h2>
+      <section className="bg-[#F7EFE4] py-18 md:py-24" aria-labelledby="signature-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="mb-10 text-center">
+            <h2 id="signature-heading" className="text-4xl sm:text-5xl md:text-6xl">Signature Grills</h2>
+            <p className="mt-3 text-sm text-muted-foreground sm:text-base">Pre-order today and enjoy the ultimate BBQ experience.</p>
+            <div className="mx-auto mt-5 h-px w-16 bg-[#C58B42]" aria-hidden="true" />
           </motion.div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-px bg-[#2A2A2A]">
-            {PROCESS_STEPS.map((step, i) => (
-              <motion.div
-                key={step.num}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-[#1C1C1C] p-8 space-y-4"
-              >
-                <span style={{ fontFamily: "var(--font-display)" }} className="text-[#C9A96E]/40 text-5xl" aria-hidden="true">
-                  {step.num}
-                </span>
-                <h3 style={{ fontFamily: "var(--font-display)" }} className="text-[#FAF8F5] text-xl">{step.title}</h3>
-                <p style={{ fontFamily: "var(--font-body)" }} className="text-[#7A7570] text-sm leading-relaxed">{step.desc}</p>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
+            {featuredItems.map((menuItem) => <MenuItemCard key={menuItem.id} menuItem={menuItem} onViewDetails={(slug) => navigate(`/menu-item/${slug}`)} />)}
+          </div>
+          <div className="mt-9 text-center">
+            <button onClick={() => navigate("/menu")} className="inline-flex min-h-12 cursor-pointer items-center gap-2 border border-[#15120F] px-7 py-3 text-xs uppercase tracking-[0.15em] transition-colors hover:bg-[#15120F] hover:text-[#F7EFE4]">
+              View Full Menu <ArrowRight size={15} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <EventExperienceSection />
+
+      <section className="border-y border-[#C58B42]/35 bg-[#12100E] py-16 text-[#F7EFE4] md:py-20" aria-labelledby="serving-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 id="serving-heading" className="text-center text-4xl md:text-5xl">Serving Guide</h2>
+          <div className="mx-auto mt-4 h-px w-16 bg-[#C58B42]" aria-hidden="true" />
+          <div className="mt-10 grid grid-cols-1 border-[#C58B42]/25 sm:grid-cols-2 lg:grid-cols-5">
+            {SERVING_GUIDE.map((guide, index) => (
+              <div key={guide.title} className={`px-5 py-5 text-center ${index ? "border-t border-[#C58B42]/25 sm:border-l sm:border-t-0" : ""} ${index === 2 ? "sm:border-l-0 lg:border-l" : ""}`}>
+                <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center text-[#D7A45E]"><Users size={25} aria-hidden="true" /></div>
+                <h3 className="text-lg">{guide.title}</h3>
+                <p className="mt-1 text-sm text-[#A79788]">{guide.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-[#12100E] text-[#F7EFE4]" aria-labelledby="catering-heading">
+        <div className="grid lg:grid-cols-[0.86fr_1.14fr]">
+          <motion.div initial={{ opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex flex-col justify-center px-5 py-16 sm:px-10 lg:px-16 xl:px-20">
+            <p className="mb-5 text-[10px] uppercase tracking-[0.22em] text-[#D7A45E]">Catering & Events</p>
+            <h2 id="catering-heading" className="max-w-2xl text-4xl leading-tight sm:text-5xl xl:text-6xl">Bring the Grill Experience to Your Event</h2>
+            <p className="mt-6 max-w-xl text-sm leading-7 text-[#A79788]">From birthdays and hangouts to private parties and corporate gatherings, Otofe Grill brings premium BBQ platters, grilled fish, chicken, and unforgettable flavour to your special moments.</p>
+            <ContactAction href={WA.catering()} className="mt-8 flex min-h-13 w-full max-w-xs items-center justify-center gap-2 bg-[#C58B42] px-6 py-4 text-xs uppercase tracking-[0.14em] text-[#12100E] transition-colors hover:bg-[#D7A45E]"><MessageCircle size={16} aria-hidden="true" /> Book Catering on WhatsApp</ContactAction>
+            <div className="mt-8 grid grid-cols-2 gap-4 border-t border-[#C58B42]/35 pt-7 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+              {EVENT_TYPES.map((type) => <div key={type.label} className="text-[#D7A45E]">{type.icon}<p className="mt-2 text-xs leading-snug text-[#BDB0A3]">{type.label}</p></div>)}
+            </div>
+          </motion.div>
+          <div className="min-h-[360px] overflow-hidden bg-[#1B1814] lg:min-h-[680px]"><img src={imageUrl(SITE_MEDIA.catering.src)} alt={SITE_MEDIA.catering.alt} className="h-full w-full object-cover" loading="lazy" onError={handleImageError} /></div>
+        </div>
+      </section>
+
+      <section className="bg-[#12100E] text-[#F7EFE4]" aria-labelledby="party-heading">
+        <div className="grid lg:grid-cols-2">
+          <div className="min-h-[360px] overflow-hidden bg-[#1B1814] lg:min-h-[580px]"><img src={imageUrl(SITE_MEDIA.privateParty.src)} alt={SITE_MEDIA.privateParty.alt} className="h-full w-full object-cover" loading="lazy" onError={handleImageError} /></div>
+          <motion.div initial={{ opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex flex-col justify-center border-t border-[#C58B42]/35 px-5 py-16 sm:px-10 lg:border-l lg:border-t-0 lg:px-16 xl:px-20">
+            <p className="mb-5 text-[10px] uppercase tracking-[0.22em] text-[#D7A45E]">Private Parties</p>
+            <h2 id="party-heading" className="max-w-xl text-4xl leading-tight sm:text-5xl xl:text-6xl">Plan a Private BBQ Experience</h2>
+            <p className="mt-6 max-w-lg text-sm leading-7 text-[#A79788]">Create an intimate grill experience for hangouts, celebrations, and unforgettable private parties.</p>
+            <ContactAction href={WA.privateParty()} className="mt-8 flex min-h-13 w-full max-w-sm items-center justify-center gap-2 bg-[#C58B42] px-6 py-4 text-xs uppercase tracking-[0.14em] text-[#12100E] transition-colors hover:bg-[#D7A45E]"><PartyPopper size={16} aria-hidden="true" /> Plan a Private BBQ Experience</ContactAction>
+          </motion.div>
+        </div>
+      </section>
+
+      <EventVideoGallery />
+
+      <section className="bg-[#F7EFE4] py-18 md:py-24" aria-labelledby="experience-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 id="experience-heading" className="text-center text-4xl md:text-5xl">The Otofe <span className="text-[#9C6D35]">Grill</span> Experience</h2>
+          <div className="mt-11 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0">
+            {TRUST_ITEMS.map((item, index) => (
+              <motion.div key={item.title} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.07 }} className="px-6 text-center lg:border-l lg:border-border lg:first:border-l-0">
+                <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center text-[#B47A38]">{item.icon}</div>
+                <h3 className="text-xl">{item.title}</h3>
+                <p className="mt-3 text-sm leading-6 text-muted-foreground">{item.text}</p>
               </motion.div>
             ))}
           </div>
-          <div className="mt-10 text-center">
-            <a
-              href={WA.bespokeConsult()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 bg-[#25D366] text-white text-xs uppercase tracking-widest px-8 py-4 hover:bg-[#1ebe57] transition-colors min-h-[52px]"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              <MessageCircle size={16} aria-hidden="true" /> Start Your Bespoke Order
-            </a>
-          </div>
         </div>
       </section>
 
-      {/* ── BRIDAL FEATURE ── */}
-      <section className="relative overflow-hidden" style={{ minHeight: "640px", height: "88svh" }} aria-label="Bridal collection">
-        <img
-          src={imageUrl(HOME_MEDIA.bridalFeature.src, "w=1800&h=1200&fit=crop&auto=format")}
-          alt={HOME_MEDIA.bridalFeature.alt}
-          className="absolute inset-0 w-full h-full object-cover object-center"
-          loading="lazy"
-          decoding="async"
-          onError={handleImageError}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#1C1C1C]/90 via-[#1C1C1C]/40 to-transparent md:hidden" aria-hidden="true" />
-        <div className="absolute inset-0 hidden md:block bg-gradient-to-r from-[#FAF8F5]/95 via-[#FAF8F5]/60 to-transparent" aria-hidden="true" />
-        <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#C9A96E] hidden md:block" aria-hidden="true" />
-
-        <div className="relative z-10 h-full flex items-end md:items-center pb-14 md:pb-0 px-6 md:px-16 lg:px-24 max-w-7xl mx-auto">
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
-            className="w-full md:max-w-xl"
-          >
-            <p style={{ fontFamily: "var(--font-body)", letterSpacing: "0.3em" }} className="text-[#C9A96E] text-[11px] uppercase mb-4">
-              Bridal Collection 2025
-            </p>
-            <h2 style={{ fontFamily: "var(--font-display)" }} className="text-[#FAF8F5] md:text-foreground text-4xl md:text-6xl lg:text-7xl leading-[1.05] mb-5">
-              Your Perfect Wedding Gown Awaits
-            </h2>
-            <p style={{ fontFamily: "var(--font-body)" }} className="text-[#FAF8F5]/80 md:text-muted-foreground text-sm md:text-base mb-8 leading-relaxed max-w-md">
-              Every bride deserves a gown that tells her story. We design and handcraft wedding dresses that fit your body, your culture, and your most important day.
-            </p>
-
-            {/* Bridal stats strip */}
-            <div className="flex flex-wrap gap-x-6 gap-y-3 mb-8 border-l-2 border-[#C9A96E] pl-4" aria-label="Bridal highlights">
-              {[
-                { num: "Handcrafted", label: "Every Gown" },
-                { num: "6–10", label: "Weeks Made" },
-                { num: "Custom", label: "Measurements" },
-              ].map((s) => (
-                <div key={s.label}>
-                  <p style={{ fontFamily: "var(--font-display)" }} className="text-[#C9A96E] text-lg leading-none">
-                    {s.num}
-                  </p>
-                  <p style={{ fontFamily: "var(--font-body)" }} className="text-[#FAF8F5]/60 md:text-muted-foreground text-[10px] uppercase tracking-wider mt-0.5">
-                    {s.label}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={() => navigate("/shop/Bridals")}
-                className="w-full sm:w-auto bg-[#FAF8F5] md:bg-[#1C1C1C] text-[#1C1C1C] md:text-[#FAF8F5] text-xs uppercase tracking-widest px-8 py-4 hover:bg-[#C9A96E] hover:text-white transition-all duration-300 cursor-pointer min-h-[52px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                View Bridal Collection
-              </button>
-              <a
-                href={WA.bridalConsult()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto bg-[#25D366] text-white text-xs uppercase tracking-widest px-8 py-4 hover:bg-[#1ebe57] transition-all duration-300 flex items-center justify-center gap-2 min-h-[52px]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <MessageCircle size={13} aria-hidden="true" /> Book Bridal Consult
-              </a>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── READY-TO-WEAR PICKS ── */}
-      <section className="py-20 md:py-28 bg-[#F5F3EF]" aria-labelledby="rtw-heading">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-end justify-between mb-10">
-            <div>
-              <p style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }} className="text-muted-foreground text-xs uppercase mb-2">
-                Available Now
-              </p>
-              <h2 id="rtw-heading" style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-3xl md:text-4xl">
-                Ready-to-Wear Picks
-              </h2>
-            </div>
-            <button
-              onClick={() => navigate("/shop/Ready-to-Wear")}
-              className="hidden md:flex items-center gap-1.5 text-sm text-foreground hover:text-[#C9A96E] transition-colors cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              View All <ChevronRight size={15} aria-hidden="true" />
-            </button>
-          </div>
-          {rtw.length > 0 ? (
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-4 md:gap-6">
-              {rtw.map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                  onViewDetails={(id) => navigate(`/product/${id}`)}
-                />
-              ))}
-            </div>
-          ) : (
-            <p style={{ fontFamily: "var(--font-body)" }} className="text-muted-foreground text-sm">
-              New pieces coming soon. Follow us on Instagram for updates.
-            </p>
-          )}
-          <div className="mt-8 text-center md:hidden">
-            <button
-              onClick={() => navigate("/shop/Ready-to-Wear")}
-              className="text-sm text-foreground underline underline-offset-4 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              View all pieces
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* ── FASHION ACADEMY TEASER ── */}
-      <section aria-label="Fashion Academy">
-        <div className="grid grid-cols-1 md:grid-cols-2">
-          <div className="relative h-72 md:h-auto md:min-h-[480px] overflow-hidden bg-[#1C1C1C]">
-            <img
-              src={imageUrl(HOME_MEDIA.academyTeaser.src, "w=900&h=700&fit=crop&auto=format")}
-              alt={HOME_MEDIA.academyTeaser.alt}
-              className="w-full h-full object-cover opacity-70"
-              loading="lazy"
-              decoding="async"
-              onError={handleImageError}
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[#1C1C1C] via-transparent to-transparent" aria-hidden="true" />
-            <div className="absolute bottom-6 left-6">
-              <span style={{ fontFamily: "var(--font-body)", letterSpacing: "0.2em" }} className="text-[#C9A96E] text-[10px] uppercase">
-                Port Harcourt · Nigeria
-              </span>
-            </div>
-          </div>
-
-          <motion.div
-            initial={{ opacity: 0, x: 20 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true }}
-            className="bg-[#1C1C1C] px-8 md:px-12 lg:px-16 py-14 md:py-20 flex flex-col justify-center"
-          >
-            <p style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }} className="text-[#C9A96E] text-[10px] uppercase mb-4">
-              Fashion Tutor
-            </p>
-            <h2 style={{ fontFamily: "var(--font-display)" }} className="text-[#FAF8F5] text-3xl md:text-4xl lg:text-5xl leading-tight mb-5">
-              Learn to Design & Sew at the Renie O Academy
-            </h2>
-            <p style={{ fontFamily: "var(--font-body)" }} className="text-[#7A7570] text-sm leading-relaxed mb-8">
-              From beginner sewing to advanced pattern-making and bridal construction — hands-on classes in Port Harcourt that turn passion into skill. Small classes, personal mentorship, certificate on completion.
-            </p>
-            <div className="grid grid-cols-2 gap-3 mb-8">
-              {["Sewing Basics", "Pattern Drafting", "Garment Construction", "Bridal Design"].map((course) => (
-                <div key={course} className="flex items-center gap-2">
-                  <div className="w-1 h-1 bg-[#C9A96E] rounded-full flex-shrink-0" aria-hidden="true" />
-                  <span style={{ fontFamily: "var(--font-body)" }} className="text-[#9A9690] text-xs">{course}</span>
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <button
-                onClick={() => navigate("/about")}
-                className="flex items-center justify-center gap-2 border border-[#2A2A2A] text-[#FAF8F5] text-xs uppercase tracking-widest px-6 py-3.5 hover:border-[#C9A96E] hover:text-[#C9A96E] transition-all cursor-pointer min-h-[48px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                View All Courses
-              </button>
-              <a
-                href={WA.academy()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center justify-center gap-2 bg-[#25D366] text-white text-xs uppercase tracking-widest px-6 py-3.5 hover:bg-[#1ebe57] transition-colors min-h-[48px]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <MessageCircle size={14} aria-hidden="true" /> Enquire Now
-              </a>
-            </div>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ── VIDEO / REELS ── */}
-      <VideoReelGrid />
-
-      {/* ── WHY RENIE O ── */}
-      <section className="py-20 md:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="why-heading">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-14"
-        >
-          <h2 id="why-heading" style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-3xl md:text-5xl">
-            Why Choose Renie O Fashion
-          </h2>
-        </motion.div>
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8">
-          {TRUST_ITEMS.map((item, i) => (
-            <motion.div
-              key={item.title}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.1 }}
-              className="text-center space-y-3"
-            >
-              <div className="w-12 h-12 bg-[#F0EDE8] flex items-center justify-center mx-auto text-[#C9A96E]">
-                {item.icon}
-              </div>
-              <h3 style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-lg">{item.title}</h3>
-              <p style={{ fontFamily: "var(--font-body)" }} className="text-muted-foreground text-sm leading-relaxed">{item.desc}</p>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── TESTIMONIALS ── */}
-      <section className="py-20 bg-[#1C1C1C]" aria-labelledby="testimonials-heading">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="text-center mb-14"
-          >
-            <p style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }} className="text-[#C9A96E] text-xs uppercase mb-3">
-              Client Stories
-            </p>
-            <h2 id="testimonials-heading" style={{ fontFamily: "var(--font-display)" }} className="text-[#FAF8F5] text-3xl md:text-4xl">
-              Words From Our Clients
-            </h2>
-          </motion.div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {TESTIMONIALS.map((t, i) => (
-              <motion.figure
-                key={t.name}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.1 }}
-                className="bg-[#242424] p-7 space-y-5 border border-[#2E2E2E]"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex gap-0.5" aria-label={`${t.rating} out of 5 stars`}>
-                    {Array.from({ length: t.rating }).map((_, si) => (
-                      <Star key={si} size={13} className="fill-[#C9A96E] text-[#C9A96E]" aria-hidden="true" />
-                    ))}
-                  </div>
-                  <span
-                    className="text-[10px] px-2 py-0.5 bg-[#C9A96E]/20 text-[#C9A96E]"
-                    style={{ fontFamily: "var(--font-body)", letterSpacing: "0.1em" }}
-                  >
-                    {t.tag}
-                  </span>
-                </div>
-                <blockquote>
-                  <p style={{ fontFamily: "var(--font-body)" }} className="text-[#C8C4BE] text-sm leading-relaxed">
-                    "{t.text}"
-                  </p>
-                </blockquote>
-                <figcaption className="pt-1 border-t border-[#2E2E2E]">
-                  <p style={{ fontFamily: "var(--font-display)" }} className="text-[#FAF8F5] text-base">{t.name}</p>
-                  <p style={{ fontFamily: "var(--font-body)" }} className="text-[#7A7570] text-xs">{t.location}</p>
-                </figcaption>
-              </motion.figure>
+      <section className="bg-[#12100E] py-18 text-[#F7EFE4] md:py-24" aria-labelledby="stories-heading">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <h2 id="stories-heading" className="text-center text-4xl md:text-5xl">Shared Around the <span className="text-[#D7A45E]">Table</span></h2>
+          <div className="mx-auto mt-5 flex items-center justify-center gap-3 text-[#D7A45E]" aria-hidden="true"><span className="h-px w-20 bg-[#C58B42]" /><Flame size={17} /><span className="h-px w-20 bg-[#C58B42]" /></div>
+          <div className="mt-11 grid gap-10 md:grid-cols-3 md:gap-0">
+            {DEMO_TESTIMONIALS.map((testimonial, index) => (
+              <figure key={index} className="px-6 text-center md:border-l md:border-[#C58B42]/30 md:first:border-l-0 lg:px-10">
+                <blockquote className="text-xl leading-relaxed text-[#E3D9CE]" style={{ fontFamily: "var(--font-display)" }}>“{testimonial.text}”</blockquote>
+                <figcaption className="mt-6 border-t border-[#C58B42]/35 pt-4"><p className="text-sm text-[#D7A45E]">{testimonial.name}</p><p className="mt-1 text-xs text-[#786C61]">{testimonial.label}</p></figcaption>
+              </figure>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── INSTAGRAM FEED ── */}
-      <section className="py-20 md:py-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" aria-labelledby="instagram-heading">
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true }}
-          className="text-center mb-10"
-        >
-          <p style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }} className="text-muted-foreground text-xs uppercase mb-2">
-            Daily Inspiration
-          </p>
-          <a
-            href={BUSINESS.instagramUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            style={{ fontFamily: "var(--font-display)" }}
-            id="instagram-heading"
-            className="text-foreground text-3xl md:text-4xl hover:text-[#C9A96E] transition-colors inline-block focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-          >
-            @{BUSINESS.instagram}
-          </a>
-        </motion.div>
-        <div className="grid grid-cols-3 md:grid-cols-6 gap-1 md:gap-1.5">
-          {HOME_MEDIA.instagram.map((img, i) => (
-            <motion.a
-              key={i}
-              href={BUSINESS.instagramUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`View post ${i + 1} on Instagram`}
-              initial={{ opacity: 0 }}
-              whileInView={{ opacity: 1 }}
-              viewport={{ once: true }}
-              transition={{ delay: i * 0.05 }}
-              className="group relative aspect-square overflow-hidden bg-[#F0EDE8] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-            >
-              <img
-                src={imageUrl(img.src, "w=400&h=400&fit=crop&auto=format")}
-                alt={img.alt}
-                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                loading="lazy"
-                decoding="async"
-                onError={handleImageError}
-              />
-              <div className="absolute inset-0 bg-[#1C1C1C]/0 group-hover:bg-[#1C1C1C]/40 transition-all duration-300 flex items-center justify-center" aria-hidden="true">
-                <div className="opacity-0 group-hover:opacity-100 transition-opacity">
-                  <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
-                    <rect x="2" y="2" width="20" height="20" rx="5" stroke="white" strokeWidth="1.5" fill="none" />
-                    <circle cx="12" cy="12" r="4" stroke="white" strokeWidth="1.5" fill="none" />
-                    <circle cx="17.5" cy="6.5" r="1" fill="white" />
-                  </svg>
-                </div>
-              </div>
-            </motion.a>
-          ))}
-        </div>
-      </section>
-
-      {/* ── FINAL CTA ── */}
-      <section className="py-20 md:py-28 bg-[#F5F3EF]" aria-label="Call to action">
-        <div className="max-w-xl mx-auto px-4 text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            className="space-y-6"
-          >
-            <p style={{ fontFamily: "var(--font-body)", letterSpacing: "0.25em" }} className="text-[#C9A96E] text-xs uppercase">
-              Port Harcourt's Premier Designer
-            </p>
-            <h2 style={{ fontFamily: "var(--font-display)" }} className="text-foreground text-3xl md:text-5xl">
-              Ready to Wear Something Extraordinary?
-            </h2>
-            <p style={{ fontFamily: "var(--font-body)" }} className="text-muted-foreground text-base">
-              Whether it's your wedding day, a bespoke commission, or a ready-to-wear piece — we're here to make you unforgettable.
-            </p>
-            <div className="flex flex-col sm:flex-row justify-center gap-3 pt-2">
-              <button
-                onClick={() => navigate("/shop")}
-                className="bg-[#1C1C1C] text-[#FAF8F5] text-xs uppercase tracking-widest px-8 py-4 hover:bg-[#C9A96E] transition-all duration-300 cursor-pointer flex items-center justify-center gap-2 min-h-[52px] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C9A96E]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                Shop All Collections
-              </button>
-              <a
-                href={WA.general()}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="bg-[#25D366] text-white text-xs uppercase tracking-widest px-8 py-4 hover:bg-[#1ebe57] transition-all duration-300 flex items-center justify-center gap-2 min-h-[52px]"
-                style={{ fontFamily: "var(--font-body)" }}
-              >
-                <MessageCircle size={15} aria-hidden="true" /> Chat on WhatsApp
-              </a>
-            </div>
-          </motion.div>
+      <section className="relative overflow-hidden bg-[#17130F] py-20 text-[#F7EFE4] md:py-28" aria-label="Order or enquire">
+        <div className="absolute inset-0 opacity-20" aria-hidden="true" style={{ backgroundImage: "radial-gradient(circle at 20% 20%, #B94E26 0, transparent 28%), radial-gradient(circle at 80% 70%, #C58B42 0, transparent 24%)" }} />
+        <div className="relative mx-auto max-w-3xl px-4 text-center sm:px-6">
+          <Sparkles className="mx-auto mb-5 text-[#D7A45E]" size={24} aria-hidden="true" />
+          <h2 className="text-4xl leading-tight sm:text-5xl md:text-6xl">Ready for an Unforgettable Grill Experience?</h2>
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-[#BDB0A3]">Pre-order your platter or enquire about catering, events, and private parties.</p>
+          <div className="mx-auto mt-8 flex max-w-xl flex-col gap-3 sm:flex-row">
+            <ContactAction href={WA.general()} className="flex min-h-14 flex-1 items-center justify-center gap-2 bg-[#C58B42] px-6 py-4 text-xs uppercase tracking-[0.14em] text-[#12100E] hover:bg-[#D7A45E]"><MessageCircle size={17} aria-hidden="true" /> Pre-order on WhatsApp</ContactAction>
+            <ContactAction href={emailHref} className="flex min-h-14 flex-1 items-center justify-center gap-2 border border-[#C58B42] px-6 py-4 text-xs uppercase tracking-[0.14em] text-[#D7A45E] hover:bg-[#C58B42] hover:text-[#12100E]"><Mail size={17} aria-hidden="true" /> Email Otofe Grill</ContactAction>
+          </div>
+          <div className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-[#786C61]"><span className="flex items-center gap-1.5"><Clock3 size={13} /> Preparation time confirmed on enquiry</span><span className="flex items-center gap-1.5"><Utensils size={13} /> Menu availability confirmed before payment</span></div>
         </div>
       </section>
     </div>

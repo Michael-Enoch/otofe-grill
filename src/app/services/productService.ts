@@ -1,95 +1,81 @@
-import { products } from "../data/products";
-import { PRODUCT_CATEGORIES, Product, ProductCategory } from "../data/types";
+import { categoryDefinitions, menuItems } from "../data/products";
+import type { MenuCategory, MenuItem } from "../data/types";
 
-export type CatalogCategory = "All" | ProductCategory;
-export type ProductSortOption = "newest" | "price_asc" | "price_desc";
+export type CatalogCategory = "All" | MenuCategory;
+export type MenuSortOption = "featured" | "price_asc" | "price_desc";
 
-export interface ProductPageOptions {
-  category: CatalogCategory;
-  sortBy: ProductSortOption;
-  page: number;
-  pageSize: number;
+export const CATALOG_CATEGORIES: readonly CatalogCategory[] = [
+  "All",
+  ...categoryDefinitions.map((category) => category.label),
+];
+
+const itemById = new Map(menuItems.map((item) => [item.id, item]));
+const itemBySlug = new Map(menuItems.map((item) => [item.slug, item]));
+const categoryBySlug = new Map(categoryDefinitions.map((category) => [category.slug, category]));
+
+export function listMenuItems(): MenuItem[] {
+  return menuItems;
 }
 
-export interface ProductPageResult {
-  items: Product[];
-  total: number;
-  page: number;
-  pageSize: number;
-  pageCount: number;
+export function getMenuItemById(id: number): MenuItem | undefined {
+  return itemById.get(id);
 }
 
-export const CATALOG_CATEGORIES: readonly CatalogCategory[] = ["All", ...PRODUCT_CATEGORIES];
-
-export function isProductCategory(value: unknown): value is ProductCategory {
-  return typeof value === "string" && PRODUCT_CATEGORIES.includes(value as ProductCategory);
+export function getMenuItemBySlug(slug: string): MenuItem | undefined {
+  return itemBySlug.get(slug);
 }
 
-export function isCatalogCategory(value: unknown): value is CatalogCategory {
-  return value === "All" || isProductCategory(value);
+export function getCategorySlug(category: MenuCategory): string {
+  return categoryDefinitions.find((definition) => definition.label === category)?.slug ?? "";
 }
 
-export function listProducts(): Product[] {
-  return products;
+export function getCategoryFromSlug(slug?: string): CatalogCategory | null {
+  if (!slug) return "All";
+  return categoryBySlug.get(slug)?.label ?? null;
 }
 
-export function getProductById(id: number): Product | undefined {
-  return products.find((product) => product.id === id);
+export function getCategoryDefinition(category: MenuCategory) {
+  return categoryDefinitions.find((definition) => definition.label === category);
 }
 
-export function getProductsByCategory(category: CatalogCategory): Product[] {
-  if (category === "All") return products;
-  return products.filter((product) => product.category === category);
+export function getMenuItemsByCategory(category: CatalogCategory): MenuItem[] {
+  if (category === "All") return menuItems;
+  return menuItems.filter((item) => item.category === category);
 }
 
-export function getProductPage({
-  category,
-  sortBy,
-  page,
-  pageSize,
-}: ProductPageOptions): ProductPageResult {
-  const safePageSize = Number.isInteger(pageSize) && pageSize > 0 ? pageSize : 12;
-  const sorted = [...getProductsByCategory(category)].sort((a, b) => {
-    if (sortBy === "price_asc") return a.price - b.price;
-    if (sortBy === "price_desc") return b.price - a.price;
-    return b.id - a.id;
-  });
-  const total = sorted.length;
-  const pageCount = Math.ceil(total / safePageSize);
-  const safePage =
-    pageCount > 0 && Number.isInteger(page)
-      ? Math.min(Math.max(page, 1), pageCount)
-      : 1;
-  const start = (safePage - 1) * safePageSize;
-
-  return {
-    items: sorted.slice(start, start + safePageSize),
-    total,
-    page: safePage,
-    pageSize: safePageSize,
-    pageCount,
-  };
+export function getSortedMenuItems(category: CatalogCategory, sortBy: MenuSortOption): MenuItem[] {
+  const items = [...getMenuItemsByCategory(category)];
+  if (sortBy === "price_asc") return items.sort((a, b) => a.price - b.price);
+  if (sortBy === "price_desc") return items.sort((a, b) => b.price - a.price);
+  return items.sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)) || a.id - b.id);
 }
 
-export function getBestSellers(limit?: number): Product[] {
-  const items = products.filter((product) => product.isBestSeller);
-  return typeof limit === "number" ? items.slice(0, limit) : items;
+export function getFeaturedMenuItems(limit = 4): MenuItem[] {
+  return menuItems.filter((item) => item.featured).slice(0, limit);
 }
 
-export function getReadyToWearBestSellers(limit: number): Product[] {
-  return products
-    .filter((product) => product.category === "Ready-to-Wear" && product.isBestSeller)
-    .slice(0, limit);
+export function getBestSellers(limit = 4): MenuItem[] {
+  const bestSellers = menuItems.filter((item) => item.bestSeller);
+  const remaining = menuItems.filter((item) => !item.bestSeller && item.featured);
+  return [...bestSellers, ...remaining].slice(0, limit);
 }
 
-export function searchProducts(query: string): Product[] {
+export function getRelatedMenuItems(item: MenuItem, limit = 4): MenuItem[] {
+  const sameCategory = menuItems.filter(
+    (candidate) => candidate.id !== item.id && candidate.category === item.category
+  );
+  const fallback = menuItems.filter(
+    (candidate) => candidate.id !== item.id && !sameCategory.some((related) => related.id === candidate.id)
+  );
+  return [...sameCategory, ...fallback].slice(0, limit);
+}
+
+export function searchMenuItems(query: string): MenuItem[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return [];
-  if (normalized === "new in") return products.filter((product) => product.isNew);
-
-  return products.filter(
-    (product) =>
-      product.name.toLowerCase().includes(normalized) ||
-      product.category.toLowerCase().includes(normalized)
+  return menuItems.filter((item) =>
+    [item.name, item.category, item.description, item.badge, ...item.tags, ...item.includes].some(
+      (value) => value.toLowerCase().includes(normalized)
+    )
   );
 }

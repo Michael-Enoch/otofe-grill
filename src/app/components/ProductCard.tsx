@@ -1,142 +1,83 @@
 import { memo } from "react";
-import { Heart } from "lucide-react";
+import { ArrowRight, Heart } from "lucide-react";
 import { motion } from "motion/react";
 import { useShop } from "../context/ShopContext";
-import type { Product } from "../data/types";
+import type { MenuItem } from "../data/types";
 import { handleImageError, imageUrl } from "../lib/images";
 
-export type { Product };
-
-interface ProductCardProps {
-  product: Product;
-  onViewDetails: (id: number) => void;
+interface MenuItemCardProps {
+  menuItem: MenuItem;
+  onViewDetails: (slug: string) => void;
 }
 
-function ProductCardComponent({ product, onViewDetails }: ProductCardProps) {
-  const { toggleWishlist, isWishlisted } = useShop();
-  const wishlisted = isWishlisted(product.id);
+function MenuItemCardComponent({ menuItem, onViewDetails }: MenuItemCardProps) {
+  const { toggleSavedItem, isSaved } = useShop();
+  const saved = isSaved(menuItem.id);
 
   return (
-    <motion.div
+    <motion.article
       initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
+      viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.4 }}
-      className="group cursor-pointer"
+      className="group border border-[#C58B42]/35 bg-[#12100E] text-[#F7EFE4]"
     >
-      {/* Image container */}
-      <div
-        className="relative overflow-hidden bg-[#F0EDE8] aspect-[3/4]"
-        onClick={() => onViewDetails(product.id)}
-      >
-        {/* Primary image; switches to hoverImage on desktop hover */}
+      <div className="relative aspect-[4/5] overflow-hidden bg-[#1B1814]">
+        <button
+          onClick={() => onViewDetails(menuItem.slug)}
+          className="absolute inset-0 z-10 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C58B42] focus-visible:outline-offset-[-2px]"
+          aria-label={`View ${menuItem.name}`}
+        />
         <img
-          src={imageUrl(product.image, "w=600&h=800&fit=crop&auto=format")}
-          alt={product.name}
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105 group-hover:opacity-0 md:group-hover:opacity-0"
+          src={imageUrl(menuItem.image)}
+          alt={menuItem.alt}
+          className="absolute inset-0 h-full w-full object-cover transition-all duration-700 group-hover:scale-105 group-hover:opacity-0"
           loading="lazy"
           decoding="async"
           onError={handleImageError}
         />
-        {product.hoverImage && (
+        {menuItem.hoverImage ? (
           <img
-            src={imageUrl(product.hoverImage, "w=600&h=800&fit=crop&auto=format")}
-            alt={`${product.name} alternate view`}
-            className="absolute inset-0 w-full h-full object-cover transition-all duration-700 opacity-0 group-hover:opacity-100 group-hover:scale-105"
+            src={imageUrl(menuItem.hoverImage)}
+            alt={`${menuItem.name} alternate view`}
+            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 group-hover:scale-105 group-hover:opacity-100"
             loading="lazy"
             decoding="async"
             onError={handleImageError}
           />
-        )}
+        ) : null}
 
-        {/* Category badges */}
-        <div className="absolute top-2 left-2 flex flex-col gap-1.5 pointer-events-none">
-          {product.category === "Bridals" && (
-            <span
-              className="bg-[#C9A96E] text-white text-[10px] px-2 py-0.5 uppercase tracking-widest"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              ✦ Bridal
-            </span>
-          )}
-          {product.category === "Bespoke" && (
-            <span
-              className="bg-[#1C1C1C] text-[#FAF8F5] text-[10px] px-2 py-0.5 uppercase tracking-widest"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              ✦ Bespoke
-            </span>
-          )}
-          {product.category === "Ready-to-Wear" && product.isNew && (
-            <span
-              className="bg-[#1C1C1C] text-[#FAF8F5] text-[10px] px-2 py-0.5 uppercase tracking-widest"
-              style={{ fontFamily: "var(--font-body)" }}
-            >
-              New In
-            </span>
-          )}
-        </div>
-
-        {/* Wishlist button — always tappable */}
+        <span className="absolute left-2 top-2 z-20 bg-[#C58B42] px-2.5 py-1 text-[10px] uppercase tracking-[0.14em] text-[#12100E]">
+          {menuItem.badge}
+        </span>
         <button
-          onClick={(e) => { e.stopPropagation(); toggleWishlist(product); }}
-          className="absolute top-2 right-2 w-10 h-10 bg-white/80 backdrop-blur-sm flex items-center justify-center transition-all hover:bg-white cursor-pointer"
-          aria-label={wishlisted ? `Remove ${product.name} from wishlist` : `Save ${product.name} to wishlist`}
+          onClick={() => toggleSavedItem(menuItem)}
+          className="absolute right-2 top-2 z-20 flex h-11 w-11 cursor-pointer items-center justify-center border border-[#F7EFE4]/25 bg-[#12100E]/80 text-[#F7EFE4] backdrop-blur-sm transition-colors hover:border-[#C58B42] hover:text-[#C58B42] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C58B42]"
+          aria-label={saved ? `Remove ${menuItem.name} from saved items` : `Save ${menuItem.name}`}
         >
-          <Heart
-            size={15}
-            className={wishlisted ? "fill-[#C9A96E] text-[#C9A96E]" : "text-[#1C1C1C]"}
-            aria-hidden="true"
-          />
+          <Heart size={17} className={saved ? "fill-[#C58B42] text-[#C58B42]" : ""} aria-hidden="true" />
         </button>
-
-        {/*
-          "View Details" CTA:
-          - Mobile: always visible (touch has no hover)
-          - Desktop (md+): hidden by default, slides up on group-hover
-        */}
-        <div className="absolute inset-x-0 bottom-0 md:translate-y-full md:group-hover:translate-y-0 transition-transform duration-300">
-          <button
-            onClick={() => onViewDetails(product.id)}
-            className="w-full bg-[#1C1C1C]/90 text-[#FAF8F5] text-xs uppercase tracking-widest py-3 hover:bg-[#1C1C1C] transition-colors cursor-pointer"
-            style={{ fontFamily: "var(--font-body)" }}
-            aria-label={`View details for ${product.name}`}
-          >
-            View Details
-          </button>
-        </div>
       </div>
 
-      {/* Text info below image */}
-      <div
-        className="pt-2.5 space-y-0.5 cursor-pointer"
-        onClick={() => onViewDetails(product.id)}
+      <button
+        onClick={() => onViewDetails(menuItem.slug)}
+        className="w-full cursor-pointer p-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C58B42] focus-visible:outline-offset-[-2px]"
       >
-        <p
-          style={{ fontFamily: "var(--font-body)" }}
-          className="text-[10px] text-muted-foreground uppercase tracking-widest truncate"
-        >
-          {product.category}
+        <p className="mb-1 text-[10px] uppercase tracking-[0.18em] text-[#C58B42]">
+          {menuItem.category}
         </p>
-        <p
-          style={{ fontFamily: "var(--font-display)" }}
-          className="text-foreground text-sm sm:text-base leading-snug line-clamp-2"
-        >
-          {product.name}
-        </p>
-        <div className="flex items-center gap-1.5 flex-wrap">
-          <span style={{ fontFamily: "var(--font-body)" }} className="text-foreground text-sm">
-            ₦{product.price.toLocaleString()}
+        <h3 className="min-h-12 text-lg leading-tight text-[#F7EFE4]">{menuItem.name}</h3>
+        <div className="mt-3 flex items-center justify-between border-t border-[#C58B42]/30 pt-3">
+          <span className="text-lg text-[#D7A45E]" style={{ fontFamily: "var(--font-display)" }}>
+            {menuItem.formattedPrice}
           </span>
-          {product.originalPrice && (
-            <span style={{ fontFamily: "var(--font-body)" }} className="text-muted-foreground text-xs line-through">
-              ₦{product.originalPrice.toLocaleString()}
-            </span>
-          )}
+          <span className="flex items-center gap-1.5 text-[10px] uppercase tracking-[0.16em] text-[#C8B9A7] transition-colors group-hover:text-[#D7A45E]">
+            View Item <ArrowRight size={13} aria-hidden="true" />
+          </span>
         </div>
-      </div>
-    </motion.div>
+      </button>
+    </motion.article>
   );
 }
 
-export const ProductCard = memo(ProductCardComponent);
+export const MenuItemCard = memo(MenuItemCardComponent);

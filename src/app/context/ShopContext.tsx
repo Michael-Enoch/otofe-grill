@@ -1,45 +1,37 @@
-import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
-import { products } from "../data/products";
-import type { Product } from "../data/types";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import type { ReactNode } from "react";
+import { menuItems } from "../data/products";
+import type { MenuItem } from "../data/types";
 
-export interface CartItem {
-  product: Product;
-  size: string;
+export interface OrderTrayItem {
+  menuItem: MenuItem;
   quantity: number;
 }
 
 interface ShopContextValue {
-  cart: CartItem[];
-  wishlist: Product[];
-  addToCart: (product: Product, size: string) => void;
-  removeFromCart: (productId: number, size: string) => void;
-  updateQty: (productId: number, size: string, delta: number) => void;
-  clearCart: () => void;
-  toggleWishlist: (product: Product) => void;
-  isWishlisted: (productId: number) => boolean;
-  cartCount: number;
-  cartTotal: number;
+  orderTray: OrderTrayItem[];
+  savedItems: MenuItem[];
+  addToOrder: (menuItem: MenuItem) => void;
+  removeFromOrder: (menuItemId: number) => void;
+  updateQuantity: (menuItemId: number, delta: number) => void;
+  clearOrder: () => void;
+  toggleSavedItem: (menuItem: MenuItem) => void;
+  isSaved: (menuItemId: number) => boolean;
+  orderCount: number;
+  orderTotal: number;
 }
 
 const ShopContext = createContext<ShopContextValue | null>(null);
-
-const MAX_CART_QUANTITY = 99;
-
-function clampQuantity(value: unknown): number | null {
-  if (typeof value !== "number" || !Number.isInteger(value) || value < 1) return null;
-  return Math.min(value, MAX_CART_QUANTITY);
-}
-
-function isValidSize(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0 && value.trim().length <= 20;
-}
+const ORDER_STORAGE_KEY = "otofe-order-tray-v1";
+const SAVED_STORAGE_KEY = "otofe-saved-items-v1";
+const MAX_QUANTITY = 99;
+const itemById = new Map(menuItems.map((item) => [item.id, item]));
 
 function readStorage(key: string): unknown {
   if (typeof localStorage === "undefined") return null;
-
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
+    const value = localStorage.getItem(key);
+    return value ? JSON.parse(value) : null;
   } catch {
     return null;
   }
@@ -49,135 +41,123 @@ function writeStorage(key: string, value: unknown) {
   try {
     localStorage.setItem(key, JSON.stringify(value));
   } catch {
-    // Ignore storage write failures so shopping flows continue in-memory.
+    // Storage failures must not interrupt ordering in the current session.
   }
 }
 
-function findCurrentProduct(value: unknown): Product | null {
-  if (typeof value === "number") {
-    return products.find((product) => product.id === value) ?? null;
-  }
-
-  if (typeof value === "object" && value !== null && "id" in value) {
-    const id = (value as { id?: unknown }).id;
-    return typeof id === "number" ? products.find((product) => product.id === id) ?? null : null;
-  }
-
-  return null;
-}
-
-function loadCart(): CartItem[] {
-  const parsed = readStorage("renie-cart");
-  if (!Array.isArray(parsed)) return [];
-
-  return parsed.flatMap((item): CartItem[] => {
-    if (typeof item !== "object" || item === null) return [];
-    const record = item as { product?: unknown; size?: unknown; quantity?: unknown };
-    const product = findCurrentProduct(record.product);
-    const quantity = clampQuantity(record.quantity);
-    if (!product || !quantity || !isValidSize(record.size)) return [];
-    return [{ product, size: record.size.trim(), quantity }];
+function loadOrderTray(): OrderTrayItem[] {
+  const stored = readStorage(ORDER_STORAGE_KEY);
+  if (!Array.isArray(stored)) return [];
+  const seen = new Set<number>();
+  return stored.flatMap((value): OrderTrayItem[] => {
+    if (typeof value !== "object" || value === null) return [];
+    const record = value as { menuItemId?: unknown; quantity?: unknown };
+    if (typeof record.menuItemId !== "number" || seen.has(record.menuItemId)) return [];
+    if (typeof record.quantity !== "number" || !Number.isInteger(record.quantity)) return [];
+    const menuItem = itemById.get(record.menuItemId);
+    if (!menuItem) return [];
+    seen.add(menuItem.id);
+    return [{ menuItem, quantity: Math.min(Math.max(record.quantity, 1), MAX_QUANTITY) }];
   });
 }
 
-function loadWishlist(): Product[] {
-  const parsed = readStorage("renie-wishlist");
-  if (!Array.isArray(parsed)) return [];
-
+function loadSavedItems(): MenuItem[] {
+  const stored = readStorage(SAVED_STORAGE_KEY);
+  if (!Array.isArray(stored)) return [];
   const seen = new Set<number>();
-  return parsed.flatMap((item): Product[] => {
-    const product = findCurrentProduct(item);
-    if (!product || seen.has(product.id)) return [];
-    seen.add(product.id);
-    return [product];
+  return stored.flatMap((value): MenuItem[] => {
+    if (typeof value !== "number" || seen.has(value)) return [];
+    const menuItem = itemById.get(value);
+    if (!menuItem) return [];
+    seen.add(value);
+    return [menuItem];
   });
 }
 
 export function ShopProvider({ children }: { children: ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>(loadCart);
-  const [wishlist, setWishlist] = useState<Product[]>(loadWishlist);
+  const [orderTray, setOrderTray] = useState<OrderTrayItem[]>(loadOrderTray);
+  const [savedItems, setSavedItems] = useState<MenuItem[]>(loadSavedItems);
 
   useEffect(() => {
-    writeStorage("renie-cart", cart);
-  }, [cart]);
+    writeStorage(
+      ORDER_STORAGE_KEY,
+      orderTray.map(({ menuItem, quantity }) => ({ menuItemId: menuItem.id, quantity }))
+    );
+  }, [orderTray]);
 
   useEffect(() => {
-    writeStorage("renie-wishlist", wishlist);
-  }, [wishlist]);
+    writeStorage(SAVED_STORAGE_KEY, savedItems.map((item) => item.id));
+  }, [savedItems]);
 
-  const addToCart = useCallback((product: Product, size: string) => {
-    const normalizedSize = size.trim();
-    if (!isValidSize(normalizedSize)) return;
-
-    setCart((prev) => {
-      const existing = prev.find((i) => i.product.id === product.id && i.size === normalizedSize);
-      if (existing) {
-        return prev.map((i) =>
-          i.product.id === product.id && i.size === normalizedSize
-            ? { ...i, quantity: Math.min(i.quantity + 1, MAX_CART_QUANTITY) }
-            : i
-        );
-      }
-      return [...prev, { product, size: normalizedSize, quantity: 1 }];
+  const addToOrder = useCallback((menuItem: MenuItem) => {
+    setOrderTray((current) => {
+      const existing = current.find((entry) => entry.menuItem.id === menuItem.id);
+      if (!existing) return [...current, { menuItem, quantity: 1 }];
+      return current.map((entry) =>
+        entry.menuItem.id === menuItem.id
+          ? { ...entry, quantity: Math.min(entry.quantity + 1, MAX_QUANTITY) }
+          : entry
+      );
     });
   }, []);
 
-  const removeFromCart = useCallback((productId: number, size: string) => {
-    setCart((prev) => prev.filter((i) => !(i.product.id === productId && i.size === size)));
+  const removeFromOrder = useCallback((menuItemId: number) => {
+    setOrderTray((current) => current.filter((entry) => entry.menuItem.id !== menuItemId));
   }, []);
 
-  const updateQty = useCallback((productId: number, size: string, delta: number) => {
+  const updateQuantity = useCallback((menuItemId: number, delta: number) => {
     if (!Number.isInteger(delta)) return;
-
-    setCart((prev) =>
-      prev
-        .map((i) => {
-          if (i.product.id !== productId || i.size !== size) return i;
-          return { ...i, quantity: Math.min(i.quantity + delta, MAX_CART_QUANTITY) };
-        })
-        .filter((i) => i.quantity > 0)
+    setOrderTray((current) =>
+      current.map((entry) =>
+        entry.menuItem.id === menuItemId
+          ? { ...entry, quantity: Math.min(Math.max(entry.quantity + delta, 1), MAX_QUANTITY) }
+          : entry
+      )
     );
   }, []);
 
-  const clearCart = useCallback(() => setCart([]), []);
+  const clearOrder = useCallback(() => setOrderTray([]), []);
 
-  const toggleWishlist = useCallback((product: Product) => {
-    setWishlist((prev) => {
-      const exists = prev.some((p) => p.id === product.id);
-      return exists ? prev.filter((p) => p.id !== product.id) : [...prev, product];
-    });
+  const toggleSavedItem = useCallback((menuItem: MenuItem) => {
+    setSavedItems((current) =>
+      current.some((item) => item.id === menuItem.id)
+        ? current.filter((item) => item.id !== menuItem.id)
+        : [...current, menuItem]
+    );
   }, []);
 
-  const isWishlisted = useCallback(
-    (productId: number) => wishlist.some((p) => p.id === productId),
-    [wishlist]
+  const isSaved = useCallback(
+    (menuItemId: number) => savedItems.some((item) => item.id === menuItemId),
+    [savedItems]
   );
 
-  const cartCount = cart.reduce((sum, i) => sum + i.quantity, 0);
-  const cartTotal = cart.reduce((sum, i) => sum + i.product.price * i.quantity, 0);
-
-  return (
-    <ShopContext.Provider
-      value={{
-        cart,
-        wishlist,
-        addToCart,
-        removeFromCart,
-        updateQty,
-        clearCart,
-        toggleWishlist,
-        isWishlisted,
-        cartCount,
-        cartTotal,
-      }}
-    >
-      {children}
-    </ShopContext.Provider>
+  const orderCount = orderTray.reduce((total, entry) => total + entry.quantity, 0);
+  const orderTotal = orderTray.reduce(
+    (total, entry) => total + entry.menuItem.price * entry.quantity,
+    0
   );
+
+  const value = useMemo(
+    () => ({
+      orderTray,
+      savedItems,
+      addToOrder,
+      removeFromOrder,
+      updateQuantity,
+      clearOrder,
+      toggleSavedItem,
+      isSaved,
+      orderCount,
+      orderTotal,
+    }),
+    [orderTray, savedItems, addToOrder, removeFromOrder, updateQuantity, clearOrder, toggleSavedItem, isSaved, orderCount, orderTotal]
+  );
+
+  return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;
 }
 
 export function useShop() {
-  const ctx = useContext(ShopContext);
-  if (!ctx) throw new Error("useShop must be used inside ShopProvider");
-  return ctx;
+  const context = useContext(ShopContext);
+  if (!context) throw new Error("useShop must be used inside ShopProvider");
+  return context;
 }
