@@ -70,6 +70,26 @@ export function getRelatedMenuItems(item: MenuItem, limit = 4): MenuItem[] {
   return [...sameCategory, ...fallback].slice(0, limit);
 }
 
+export function getFrequentlyOrderedTogether(item: MenuItem, limit = 3): MenuItem[] {
+  const complementCategories: Record<MenuCategory, MenuCategory[]> = {
+    "BBQ Platters": ["Grilled Chicken", "Grilled Fish", "Luxury BBQ Platters"],
+    "Luxury BBQ Platters": ["Grilled Chicken", "Grilled Fish", "BBQ Platters"],
+    "Grilled Fish": ["Grilled Chicken", "BBQ Platters", "Luxury BBQ Platters"],
+    "Grilled Chicken": ["Grilled Fish", "BBQ Platters", "Luxury BBQ Platters"],
+    "Catering & Events": ["Luxury BBQ Platters", "BBQ Platters", "Grilled Chicken"],
+  };
+  const preferred = complementCategories[item.category] ?? [];
+  const byComplement = menuItems.filter(
+    (candidate) => candidate.id !== item.id && preferred.includes(candidate.category)
+  );
+  const bySameCategory = menuItems.filter(
+    (candidate) => candidate.id !== item.id && candidate.category === item.category
+  );
+  return [...byComplement, ...bySameCategory]
+    .filter((candidate, index, items) => items.findIndex((entry) => entry.id === candidate.id) === index)
+    .slice(0, limit);
+}
+
 export function searchMenuItems(query: string): MenuItem[] {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return [];
