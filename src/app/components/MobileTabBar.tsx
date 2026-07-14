@@ -32,7 +32,7 @@ export function MobileTabBar({
   return (
     <nav
       aria-label="Mobile primary navigation"
-      className={`fixed inset-x-0 bottom-0 z-[55] border-t border-[#D9C4A8] bg-[#F7EFE4]/96 px-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-12px_32px_rgba(18,16,14,0.12)] backdrop-blur-md transition-opacity md:hidden motion-reduce:transition-none ${
+      className={`fixed inset-x-0 bottom-0 z-55 border-t border-[#D9C4A8] bg-[#F7EFE4]/96 px-2 pb-[max(0.55rem,env(safe-area-inset-bottom))] pt-2 shadow-[0_-12px_32px_rgba(18,16,14,0.12)] backdrop-blur-md transition-opacity md:hidden motion-reduce:transition-none ${
         hidden ? "pointer-events-none opacity-0" : "opacity-100"
       }`}
     >
