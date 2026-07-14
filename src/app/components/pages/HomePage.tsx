@@ -69,7 +69,7 @@ export function HomePage() {
   return (
     <div className="bg-background">
       <section
-        className="relative flex min-h-[700px] items-center overflow-hidden bg-[#12100E] pt-16 text-[#F7EFE4] md:min-h-[760px] md:pt-20"
+        className="relative flex min-h-175 items-center overflow-hidden bg-[#12100E] pt-16 text-[#F7EFE4] md:min-h-190 md:pt-20"
         aria-label="Otofe Grill introduction"
       >
         <ProgressiveImage
@@ -127,7 +127,7 @@ export function HomePage() {
               viewport={{ once: true }}
               transition={{ delay: index * 0.08 }}
               onClick={() => navigate(`/menu/${getCategorySlug(panel.category)}`)}
-              className="group relative aspect-[16/8.5] cursor-pointer overflow-hidden border-[#C58B42]/50 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#D7A45E] md:aspect-[4/3] md:border-r md:last:border-r-0"
+              className="group relative aspect-16/8.5 cursor-pointer overflow-hidden border-[#C58B42]/50 text-left focus-visible:outline-2 focus-visible:outline-[#D7A45E] md:aspect-4/3 md:border-r md:last:border-r-0"
               aria-label={`Browse ${panel.title}`}
             >
               <ProgressiveImage
@@ -138,7 +138,7 @@ export function HomePage() {
                 loading="lazy"
               />
               <div
-                className="absolute inset-0 bg-gradient-to-t from-[#12100E]/90 via-[#12100E]/20 to-transparent"
+                className="absolute inset-0 bg-linear-to-t from-[#12100E]/90 via-[#12100E]/20 to-transparent"
                 aria-hidden="true"
               />
               <span className="absolute inset-x-0 bottom-0 flex items-center justify-between p-5 text-2xl text-[#F7EFE4] sm:p-7 sm:text-3xl">
@@ -256,7 +256,7 @@ export function HomePage() {
               ))}
             </div>
           </motion.div>
-          <div className="min-h-[360px] overflow-hidden bg-[#1B1814] lg:min-h-[680px]">
+          <div className="min-h-90 overflow-hidden bg-[#1B1814] lg:min-h-170">
             <ProgressiveImage
               src={SITE_MEDIA.catering.src}
               alt={SITE_MEDIA.catering.alt}
@@ -270,7 +270,7 @@ export function HomePage() {
 
       <section className="bg-[#12100E] text-[#F7EFE4]" aria-labelledby="party-heading">
         <div className="grid lg:grid-cols-2">
-          <div className="min-h-[360px] overflow-hidden bg-[#1B1814] lg:min-h-[580px]">
+          <div className="min-h-90 overflow-hidden bg-[#1B1814] lg:min-h-145">
             <ProgressiveImage
               src={SITE_MEDIA.privateParty.src}
               alt={SITE_MEDIA.privateParty.alt}
