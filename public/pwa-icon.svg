@@ -1,0 +1,9 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Otofe Grill">
+  <rect width="512" height="512" fill="#12100E"/>
+  <rect x="40" y="40" width="432" height="432" fill="none" stroke="#C58B42" stroke-width="10"/>
+  <path d="M156 282h200M180 230c28-50 54-76 76-104 22 28 48 54 76 104" fill="none" stroke="#D7A45E" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M216 132c-18-48 28-70 12-116 58 42 30 80 54 116" fill="none" stroke="#B94E26" stroke-width="20" stroke-linecap="round"/>
+  <path d="M204 338c32 24 72 24 104 0" fill="none" stroke="#F7EFE4" stroke-width="18" stroke-linecap="round"/>
+  <text x="256" y="410" text-anchor="middle" fill="#F7EFE4" font-family="Georgia,serif" font-size="48">Otofe</text>
+  <text x="256" y="448" text-anchor="middle" fill="#D7A45E" font-family="Arial,sans-serif" font-size="20" letter-spacing="5">GRILL</text>
+</svg>

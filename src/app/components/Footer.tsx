@@ -1,4 +1,4 @@
-import { Instagram, Mail, MapPin, MessageCircle } from "lucide-react";
+import { Globe, Mail, MapPin, MessageCircle } from "lucide-react";
 import { useNavigate } from "react-router";
 import { BUSINESS, WA } from "../config";
 import { ContactAction } from "./ContactAction";
@@ -21,7 +21,7 @@ export function Footer() {
       <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 md:py-18 lg:px-8">
         <div className="grid gap-10 md:grid-cols-12 md:gap-8">
           <div className="md:col-span-5">
-            <h2 className="text-3xl leading-tight sm:text-4xl" style={{ fontFamily: "var(--font-display)" }}>
+            <h2 className="text-3xl leading-tight sm:text-4xl font-display">
               Otofe Kitchen<br /><span className="text-[#D7A45E]">BBQ & Grill</span>
             </h2>
             <div className="my-5 h-px w-40 bg-[#C58B42]" aria-hidden="true" />
@@ -34,7 +34,7 @@ export function Footer() {
             <div className="mt-6 flex gap-2">
               <ContactAction href={WA.general()} label={`Chat with ${BUSINESS.name} on WhatsApp`} className="flex h-11 w-11 items-center justify-center border border-[#C58B42]/35 text-[#D7A45E] transition-colors hover:border-[#D7A45E] hover:bg-[#D7A45E] hover:text-[#12100E]"><MessageCircle size={18} aria-hidden="true" /></ContactAction>
               <ContactAction href={emailHref} label={`Email ${BUSINESS.name}`} className="flex h-11 w-11 items-center justify-center border border-[#C58B42]/35 text-[#D7A45E] transition-colors hover:border-[#D7A45E] hover:bg-[#D7A45E] hover:text-[#12100E]"><Mail size={18} aria-hidden="true" /></ContactAction>
-              {BUSINESS.instagramUrl ? <ContactAction href={BUSINESS.instagramUrl} label={`Follow ${BUSINESS.name} on Instagram`} className="flex h-11 w-11 items-center justify-center border border-[#C58B42]/35 text-[#D7A45E] transition-colors hover:border-[#D7A45E] hover:bg-[#D7A45E] hover:text-[#12100E]"><Instagram size={18} aria-hidden="true" /></ContactAction> : null}
+              {BUSINESS.instagramUrl ? <ContactAction href={BUSINESS.instagramUrl} label={`Follow ${BUSINESS.name} on Instagram`} className="flex h-11 w-11 items-center justify-center border border-[#C58B42]/35 text-[#D7A45E] transition-colors hover:border-[#D7A45E] hover:bg-[#D7A45E] hover:text-[#12100E]"><Globe size={18} aria-hidden="true" /></ContactAction> : null}
             </div>
           </div>
 

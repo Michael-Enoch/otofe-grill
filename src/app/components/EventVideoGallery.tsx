@@ -5,8 +5,8 @@ import { handleImageError, imageUrl } from "../lib/images";
 import { isSafeUrl } from "../lib/url";
 
 interface VideoActionProps {
-  video: EventVideo;
-  featured?: boolean;
+  readonly video: EventVideo;
+  readonly featured?: boolean;
 }
 
 function VideoAction({ video, featured = false }: VideoActionProps) {
@@ -28,7 +28,7 @@ function VideoAction({ video, featured = false }: VideoActionProps) {
   );
 }
 
-function MediaMark({ available, large = false }: { available: boolean; large?: boolean }) {
+function MediaMark({ available, large = false }: { readonly available: boolean; readonly large?: boolean }) {
   return (
     <span className={`flex items-center justify-center rounded-full border bg-[#12100E]/80 ${available ? "border-[#D7A45E] text-[#D7A45E]" : "border-[#F7EFE4]/30 text-[#F7EFE4]/55"} ${large ? "h-18 w-18 sm:h-22 sm:w-22" : "h-14 w-14"}`} aria-hidden="true">
       {available ? <Play className="ml-1" size={large ? 30 : 22} fill="currentColor" /> : <Clock3 size={large ? 28 : 21} />}
@@ -36,7 +36,7 @@ function MediaMark({ available, large = false }: { available: boolean; large?: b
   );
 }
 
-export function EventVideoGallery({ videos = EVENT_VIDEOS }: { videos?: readonly EventVideo[] }) {
+export function EventVideoGallery({ videos = EVENT_VIDEOS }: { readonly videos?: readonly EventVideo[] }) {
   const featured = videos.find((video) => video.isFeatured) ?? videos[0];
   const highlights = videos.filter((video) => video.id !== featured?.id);
 
@@ -56,11 +56,11 @@ export function EventVideoGallery({ videos = EVENT_VIDEOS }: { videos?: readonly
           </div>
         ) : (
           <>
-            <motion.article initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="group relative mt-12 min-h-[430px] overflow-hidden border border-[#C58B42]/75 sm:min-h-[500px]">
+            <motion.article initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="group relative mt-12 min-h-107.5 overflow-hidden border border-[#C58B42]/75 sm:min-h-125">
               <img src={imageUrl(featured.thumbnail)} alt={featured.thumbnailAlt} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" loading="lazy" onError={handleImageError} />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#12100E]/95 via-[#12100E]/48 to-[#12100E]/20" aria-hidden="true" />
+              <div className="absolute inset-0 bg-linear-to-r from-[#12100E]/95 via-[#12100E]/48 to-[#12100E]/20" aria-hidden="true" />
               <div className="absolute inset-0 flex items-center justify-center"><MediaMark available={isSafeUrl(featured.videoUrl)} large /></div>
-              <div className="relative flex min-h-[430px] max-w-xl flex-col items-start justify-end p-5 sm:min-h-[500px] sm:p-10 lg:p-12">
+              <div className="relative flex min-h-107.5 max-w-xl flex-col items-start justify-end p-5 sm:min-h-125 sm:p-10 lg:p-12">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#D7A45E]">{featured.category}</p>
                 <h3 className="mt-3 max-w-md text-4xl leading-tight sm:text-5xl">{featured.title}</h3>
                 <p className="mt-4 max-w-md text-sm leading-7 text-[#C7BBAE]">{featured.description}</p>
@@ -71,7 +71,7 @@ export function EventVideoGallery({ videos = EVENT_VIDEOS }: { videos?: readonly
             <div className="mt-4 grid gap-4 md:grid-cols-3">
               {highlights.map((video, index) => (
                 <motion.article key={video.id} initial={{ opacity: 0, y: 16 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: index * 0.07 }} className="group overflow-hidden border border-[#C58B42]/60 bg-[#17130F]">
-                  <div className="relative aspect-[16/10] overflow-hidden">
+                  <div className="relative aspect-16/10 overflow-hidden">
                     <img src={imageUrl(video.thumbnail)} alt={video.thumbnailAlt} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" onError={handleImageError} />
                     <div className="absolute inset-0 bg-[#12100E]/30" aria-hidden="true" />
                     <div className="absolute inset-0 flex items-center justify-center"><MediaMark available={isSafeUrl(video.videoUrl)} /></div>

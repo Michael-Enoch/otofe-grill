@@ -13,8 +13,12 @@ interface ShopContextValue {
   savedItems: MenuItem[];
   addToOrder: (menuItem: MenuItem) => void;
   removeFromOrder: (menuItemId: number) => void;
+  restoreOrderItem: (orderItem: OrderTrayItem) => void;
   updateQuantity: (menuItemId: number, delta: number) => void;
   clearOrder: () => void;
+  restoreOrderTray: (orderItems: readonly OrderTrayItem[]) => void;
+  saveItem: (menuItem: MenuItem) => void;
+  removeSavedItem: (menuItemId: number) => void;
   toggleSavedItem: (menuItem: MenuItem) => void;
   isSaved: (menuItemId: number) => boolean;
   orderCount: number;
@@ -105,6 +109,20 @@ export function ShopProvider({ children }: { children: ReactNode }) {
     setOrderTray((current) => current.filter((entry) => entry.menuItem.id !== menuItemId));
   }, []);
 
+  const restoreOrderItem = useCallback((orderItem: OrderTrayItem) => {
+    setOrderTray((current) => {
+      const quantity = Math.min(Math.max(orderItem.quantity, 1), MAX_QUANTITY);
+      if (current.some((entry) => entry.menuItem.id === orderItem.menuItem.id)) {
+        return current.map((entry) =>
+          entry.menuItem.id === orderItem.menuItem.id
+            ? { ...entry, quantity: Math.max(entry.quantity, quantity) }
+            : entry
+        );
+      }
+      return [...current, { menuItem: orderItem.menuItem, quantity }];
+    });
+  }, []);
+
   const updateQuantity = useCallback((menuItemId: number, delta: number) => {
     if (!Number.isInteger(delta)) return;
     setOrderTray((current) =>
@@ -117,6 +135,29 @@ export function ShopProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const clearOrder = useCallback(() => setOrderTray([]), []);
+
+  const restoreOrderTray = useCallback((orderItems: readonly OrderTrayItem[]) => {
+    setOrderTray((current) => {
+      const restored = new Map(current.map((entry) => [entry.menuItem.id, entry]));
+      orderItems.forEach((entry) => {
+        restored.set(entry.menuItem.id, {
+          menuItem: entry.menuItem,
+          quantity: Math.min(Math.max(entry.quantity, 1), MAX_QUANTITY),
+        });
+      });
+      return Array.from(restored.values());
+    });
+  }, []);
+
+  const saveItem = useCallback((menuItem: MenuItem) => {
+    setSavedItems((current) =>
+      current.some((item) => item.id === menuItem.id) ? current : [...current, menuItem]
+    );
+  }, []);
+
+  const removeSavedItem = useCallback((menuItemId: number) => {
+    setSavedItems((current) => current.filter((item) => item.id !== menuItemId));
+  }, []);
 
   const toggleSavedItem = useCallback((menuItem: MenuItem) => {
     setSavedItems((current) =>
@@ -143,14 +184,33 @@ export function ShopProvider({ children }: { children: ReactNode }) {
       savedItems,
       addToOrder,
       removeFromOrder,
+      restoreOrderItem,
       updateQuantity,
       clearOrder,
+      restoreOrderTray,
+      saveItem,
+      removeSavedItem,
       toggleSavedItem,
       isSaved,
       orderCount,
       orderTotal,
     }),
-    [orderTray, savedItems, addToOrder, removeFromOrder, updateQuantity, clearOrder, toggleSavedItem, isSaved, orderCount, orderTotal]
+    [
+      orderTray,
+      savedItems,
+      addToOrder,
+      removeFromOrder,
+      restoreOrderItem,
+      updateQuantity,
+      clearOrder,
+      restoreOrderTray,
+      saveItem,
+      removeSavedItem,
+      toggleSavedItem,
+      isSaved,
+      orderCount,
+      orderTotal,
+    ]
   );
 
   return <ShopContext.Provider value={value}>{children}</ShopContext.Provider>;

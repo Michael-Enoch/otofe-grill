@@ -32,7 +32,7 @@ export function EventExperienceSection() {
         </div>
 
         <div className="grid gap-14 pt-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16 lg:pt-14">
-          <motion.div initial={{ opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
+          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
             <h2 id="upcoming-event-heading" className="text-5xl leading-[1.02] sm:text-6xl lg:text-6xl xl:whitespace-nowrap xl:text-[4rem] 2xl:text-7xl">{UPCOMING_GRILL_EVENT.title}</h2>
             <div className="mt-5 h-1 w-16 bg-[#C58B42]" aria-hidden="true" />
             <p className="mt-7 max-w-xl text-sm leading-7 text-[#D1C5B7] sm:text-base sm:leading-8">{UPCOMING_GRILL_EVENT.description}</p>
@@ -53,7 +53,7 @@ export function EventExperienceSection() {
             <p className="mt-5 max-w-lg text-xs leading-6 text-[#8F8072]">Pre-booking required · Perfect for food lovers, couples, friends, and private groups.</p>
           </motion.div>
 
-          <motion.div initial={{ opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="flex flex-col justify-center border-t border-[#C58B42]/35 pt-10 lg:border-l lg:border-t-0 lg:pl-16 lg:pt-0">
+          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="flex flex-col justify-center border-t border-[#C58B42]/35 pt-10 lg:border-l lg:border-t-0 lg:pl-16 lg:pt-0">
             <EventCountdown eventDate={UPCOMING_GRILL_EVENT.eventDate} status={UPCOMING_GRILL_EVENT.status} />
             <div className="mt-8 flex items-center justify-center gap-5 text-[#C58B42]" aria-hidden="true">
               <span className="h-px w-20 bg-[#C58B42]/55" />

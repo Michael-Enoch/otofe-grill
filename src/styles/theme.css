@@ -45,6 +45,14 @@
   --sidebar-ring: #C58B42;
 }
 
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
 .dark {
   --background: oklch(0.145 0 0);
   --foreground: oklch(0.985 0 0);
@@ -126,6 +134,7 @@
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    box-sizing: border-box;
   }
 
   body {
@@ -136,12 +145,22 @@
     /* Prevent horizontal scrollbar from any overflowing child */
     overflow-x: hidden;
     min-width: 320px;
+    max-width: 100%;
   }
 
   html {
     font-size: var(--font-size);
-    /* overflow-x: clip prevents horizontal scroll while keeping sticky behaviour */
+    /* Prevent horizontal scrolling globally; `clip` keeps sticky behaviour where supported */
     overflow-x: clip;
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
+  /* Prevent images, videos and other replaced elements from causing horizontal overflow */
+  img, picture, video, iframe {
+    max-width: 100%;
+    height: auto;
+    display: block;
   }
 
   /* Editorial display font for headings */
@@ -179,6 +198,12 @@
     line-height: 1.5;
   }
 
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
   /* Hide scrollbar while keeping scroll */
   .scrollbar-hide {
     -ms-overflow-style: none;
@@ -200,8 +225,109 @@
     min-height: 600px;   /* guard against very small embedded frames */
   }
 
+  /* Ensure root does not produce horizontal overflow */
+  #root {
+    overflow-x: hidden;
+    max-width: 100%;
+  }
+
   /* Ensure tap highlight is suppressed on interactive elements for a cleaner mobile feel */
   button, a {
     -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@layer components {
+  .product-grid-shell {
+    container: product-grid / inline-size;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  @container product-grid (min-width: 36rem) {
+    .product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @container product-grid (min-width: 56rem) {
+    .product-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+  }
+
+  @container product-grid (min-width: 74rem) {
+    .product-grid-shell--max-4 .product-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .product-card {
+    container: product-card / inline-size;
+  }
+
+  .product-card__footer {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .product-card__add {
+    width: 100%;
+    min-width: 0;
+  }
+
+  @container product-card (max-width: 16.99rem) {
+    .product-card__media {
+      aspect-ratio: 1 / 1.05;
+    }
+
+    .product-card__body {
+      padding: 0.875rem;
+    }
+
+    .product-card__title {
+      min-height: 0;
+      font-size: 1rem;
+    }
+  }
+
+  @container product-card (min-width: 17rem) {
+    .product-card__footer {
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .product-card__add {
+      width: auto;
+      min-width: 7rem;
+    }
+  }
+
+  @container product-card (min-width: 22rem) {
+    .product-card__title {
+      font-size: 1.2rem;
+    }
+  }
+
+  .mobile-product-cta {
+    bottom: calc(4.75rem + env(safe-area-inset-bottom));
+  }
+
+  .cart-drawer-panel {
+    right: calc(var(--otofe-scrollbar-gutter, 0px) + 1px);
+    width: min(28rem, calc(100% - 2px));
   }
 }

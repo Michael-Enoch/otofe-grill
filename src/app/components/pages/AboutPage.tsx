@@ -34,7 +34,7 @@ export function AboutPage() {
         <div className="relative z-10 mx-auto w-full max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
           <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} className="max-w-3xl">
             <p className="mb-5 text-[10px] uppercase tracking-[0.22em] text-[#D7A45E]">The Otofe Grill Experience</p>
-            <h1 className="text-5xl leading-[1.03] sm:text-6xl md:text-7xl">Premium Grills, Crafted for Unforgettable Moments</h1>
+            <h1 className="text-[2.65rem] leading-[1.05] min-[360px]:text-5xl sm:text-6xl md:text-7xl">Premium Grills, Crafted for Unforgettable Moments</h1>
             <p className="mt-6 max-w-2xl text-sm leading-7 text-[#C6B9AC] sm:text-base">{BUSINESS.fullName} brings luxury BBQ platters, grilled fish, chicken, catering, events, and private-party experiences together around one warm table.</p>
           </motion.div>
         </div>
@@ -42,11 +42,11 @@ export function AboutPage() {
 
       <section className="py-18 md:py-24">
         <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 md:grid-cols-2 md:items-center lg:gap-20 lg:px-8">
-          <motion.div initial={{ opacity: 0, x: -18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }}>
+          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
             <p className="text-[10px] uppercase tracking-[0.22em] text-[#9C6D35]">About Otofe Grill</p>
             <h2 className="mt-4 text-4xl leading-tight md:text-5xl">Where Good Food Becomes a Shared Experience</h2>
           </motion.div>
-          <motion.div initial={{ opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} className="space-y-4 text-sm leading-7 text-muted-foreground">
+          <motion.div initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="space-y-4 text-sm leading-7 text-muted-foreground">
             <p>Otofe Grill is positioned around premium grills and thoughtful hospitality. The menu combines seafood, chicken, classic sides, and signature sauce in formats designed for individuals, couples, families, and groups.</p>
             <p>Beyond pre-orders, Otofe Grill creates BBQ experiences for celebrations, hangouts, events, corporate gatherings, and private parties.</p>
             <p>Every enquiry is handled directly so availability, preparation time, guest requirements, and final pricing can be confirmed clearly before the experience begins.</p>

@@ -4,7 +4,7 @@ import type { RefObject } from "react";
 /**
  * Shared accessibility behaviour for modal-style overlays: the mobile nav
  * panel, the cart/wishlist drawer, and the search overlay all need the same
- * three things once they open — close on Escape, move focus into the
+ * three things once they open: close on Escape, move focus into the
  * overlay, and give focus back to whatever triggered it once it closes.
  *
  * `onClose` is read through a ref instead of the effect's dependency array on

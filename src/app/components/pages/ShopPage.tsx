@@ -23,6 +23,7 @@ import {
 import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { ContactAction } from "../ContactAction";
 import { MenuItemCard } from "../ProductCard";
+import { ProductGrid } from "../ProductGrid";
 
 const SORT_OPTIONS = [
   { label: "Featured", value: "featured" },
@@ -90,7 +91,7 @@ export function MenuPage() {
             </p>
           </motion.div>
         </div>
-        <div className="mx-auto flex max-w-7xl items-center overflow-x-auto px-4 sm:px-6 lg:px-8" role="tablist" aria-label="Filter menu by category">
+        <div className="mx-auto flex w-full max-w-full items-center overflow-x-auto px-4 sm:px-6 lg:max-w-7xl lg:px-8" role="tablist" aria-label="Filter menu by category">
           {CATALOG_CATEGORIES.map((category) => (
             <button
               key={category}
@@ -136,9 +137,9 @@ export function MenuPage() {
 
           <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8" aria-label="Menu items">
             {menuItems.length ? (
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 lg:gap-6">
+              <ProductGrid>
                 {menuItems.map((menuItem) => <MenuItemCard key={menuItem.id} menuItem={menuItem} onViewDetails={(slug) => navigate(`/menu-item/${slug}`)} />)}
-              </div>
+              </ProductGrid>
             ) : (
               <div className="py-20 text-center"><p className="text-2xl" style={{ fontFamily: "var(--font-display)" }}>No menu items in this category yet</p><button onClick={() => changeCategory("All")} className="mt-4 cursor-pointer text-sm text-[#9C6D35] underline underline-offset-4">View the full menu</button></div>
             )}

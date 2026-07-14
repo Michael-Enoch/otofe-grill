@@ -54,9 +54,9 @@ export const HOME_CATEGORY_PANELS: readonly CategoryPanel[] = [
 
 export const SERVING_GUIDE = [
   { title: "Solo Platter", detail: "Best for 1 person" },
-  { title: "Couple’s Platter", detail: "Best for 2 people" },
+  { title: "Couple's Platter", detail: "Best for 2 people" },
   { title: "Faaji Platter", detail: "Best for small hangouts" },
-  { title: "Odogwu Platter", detail: "Feeds 4–6 people" },
+  { title: "Odogwu Platter", detail: "Feeds 4-6 people" },
   { title: "Catering & Events", detail: "Request quote based on guest count" },
 ] as const;
 
