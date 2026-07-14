@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "motion/react";
 import { useNavigate } from "react-router";
 import type { MenuItem } from "../data/types";
 import { getBestSellers, searchMenuItems } from "../services/productService";
+import { useOverlayA11y } from "../hooks/useOverlayA11y";
 import { handleImageError, imageUrl } from "../lib/images";
 
 interface SearchOverlayProps {
@@ -21,20 +22,10 @@ export function SearchOverlay({ open, onClose }: SearchOverlayProps) {
   const featured = getBestSellers(4);
 
   useEffect(() => {
-    if (!open) return;
-    setQuery("");
-    const timer = window.setTimeout(() => inputRef.current?.focus(), 80);
-    return () => window.clearTimeout(timer);
+    if (open) setQuery("");
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [open, onClose]);
+  useOverlayA11y(open, onClose, inputRef);
 
   const selectItem = (slug: string) => {
     navigate(`/menu-item/${slug}`);

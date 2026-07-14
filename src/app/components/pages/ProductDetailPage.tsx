@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   Check,
@@ -15,6 +15,7 @@ import { useNavigate, useParams } from "react-router";
 import { WA } from "../../config";
 import { SERVING_GUIDE } from "../../data/media";
 import { useShop } from "../../context/ShopContext";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import {
   getCategorySlug,
   getMenuItemBySlug,
@@ -32,6 +33,10 @@ export function MenuItemDetailPage() {
   const [activeImage, setActiveImage] = useState(0);
   const [added, setAdded] = useState(false);
   const [guideOpen, setGuideOpen] = useState(false);
+  const addedTimeoutRef = useRef<number>();
+  useDocumentTitle(menuItem ? menuItem.name : "Menu Item Not Found");
+
+  useEffect(() => () => window.clearTimeout(addedTimeoutRef.current), []);
 
   if (!menuItem) {
     return (
@@ -57,7 +62,8 @@ export function MenuItemDetailPage() {
   const addItem = () => {
     addToOrder(menuItem);
     setAdded(true);
-    globalThis.setTimeout(() => setAdded(false), 1800);
+    window.clearTimeout(addedTimeoutRef.current);
+    addedTimeoutRef.current = window.setTimeout(() => setAdded(false), 1800);
   };
 
   return (

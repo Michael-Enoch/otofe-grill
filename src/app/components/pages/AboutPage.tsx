@@ -4,6 +4,7 @@ import { useNavigate } from "react-router";
 import { BUSINESS, WA } from "../../config";
 import { SITE_MEDIA } from "../../data/media";
 import { handleImageError, imageUrl } from "../../lib/images";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { ContactAction } from "../ContactAction";
 
 const EXPERIENCES = [
@@ -22,6 +23,7 @@ const PROCESS = [
 
 export function AboutPage() {
   const navigate = useNavigate();
+  useDocumentTitle("About");
   const emailHref = BUSINESS.emailLink("Otofe Grill enquiry", "Hello Otofe Grill, I’d like to make an enquiry.");
 
   return (

@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Heart, Menu, MessageCircle, Search, ShoppingBag, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useLocation, useNavigate } from "react-router";
 import { BUSINESS, WA } from "../config";
 import { useShop } from "../context/ShopContext";
+import { useOverlayA11y } from "../hooks/useOverlayA11y";
 import { lockBodyScroll } from "../lib/bodyScrollLock";
 import { ContactAction } from "./ContactAction";
 
@@ -38,6 +39,7 @@ export function Navbar({ onOpenSearch, onOpenCart, onOpenWishlist }: NavbarProps
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const { orderCount, savedItems } = useShop();
+  const navPanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const update = () => setScrolled(window.scrollY > 60);
@@ -53,14 +55,7 @@ export function Navbar({ onOpenSearch, onOpenCart, onOpenWishlist }: NavbarProps
     return lockBodyScroll();
   }, [menuOpen]);
 
-  useEffect(() => {
-    if (!menuOpen) return;
-    const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("keydown", closeOnEscape);
-    return () => document.removeEventListener("keydown", closeOnEscape);
-  }, [menuOpen]);
+  useOverlayA11y(menuOpen, () => setMenuOpen(false), navPanelRef);
 
   useEffect(() => {
     const tabletQuery = window.matchMedia("(min-width: 768px)");
@@ -153,19 +148,19 @@ export function Navbar({ onOpenSearch, onOpenCart, onOpenWishlist }: NavbarProps
             </nav>
 
             <div className="flex shrink-0 items-center">
-              <button onClick={onOpenSearch} aria-label="Search menu" className={`flex h-11 w-10 cursor-pointer items-center justify-center transition-colors sm:w-11 ${iconClass}`}>
+              <button onClick={onOpenSearch} aria-label="Search menu" className={`flex h-11 w-11 cursor-pointer items-center justify-center transition-colors ${iconClass}`}>
                 <Search size={18} aria-hidden="true" />
               </button>
-              <button onClick={onOpenWishlist} aria-label={`Saved items${savedItems.length ? ` (${savedItems.length})` : ""}`} className={`relative flex h-11 w-10 cursor-pointer items-center justify-center transition-colors sm:w-11 ${iconClass}`}>
+              <button onClick={onOpenWishlist} aria-label={`Saved items${savedItems.length ? ` (${savedItems.length})` : ""}`} className={`relative flex h-11 w-11 cursor-pointer items-center justify-center transition-colors ${iconClass}`}>
                 <Heart size={18} aria-hidden="true" />
                 {savedItems.length ? <span className="absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center bg-[#C58B42] px-1 text-[9px] text-[#12100E]">{savedItems.length}</span> : null}
               </button>
-              <button onClick={onOpenCart} aria-label={`Order tray${orderCount ? ` (${orderCount})` : ""}`} className={`relative flex h-11 w-10 cursor-pointer items-center justify-center transition-colors sm:w-11 ${iconClass}`}>
+              <button onClick={onOpenCart} aria-label={`Order tray${orderCount ? ` (${orderCount})` : ""}`} className={`relative flex h-11 w-11 cursor-pointer items-center justify-center transition-colors ${iconClass}`}>
                 <ShoppingBag size={18} aria-hidden="true" />
                 {orderCount ? <span className="absolute right-0.5 top-1.5 flex h-4 min-w-4 items-center justify-center bg-[#C58B42] px-1 text-[9px] text-[#12100E]">{orderCount}</span> : null}
               </button>
               <button
-                className={`flex h-11 w-10 cursor-pointer items-center justify-center transition-colors sm:w-11 md:hidden ${iconClass}`}
+                className={`flex h-11 w-11 cursor-pointer items-center justify-center transition-colors md:hidden ${iconClass}`}
                 onClick={() => setMenuOpen((open) => !open)}
                 aria-label={menuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={menuOpen}
@@ -181,14 +176,16 @@ export function Navbar({ onOpenSearch, onOpenCart, onOpenWishlist }: NavbarProps
       <AnimatePresence>
         {menuOpen ? (
           <motion.div
+            ref={navPanelRef}
             id="mobile-nav"
             role="dialog"
             aria-modal="true"
             aria-label="Navigation menu"
+            tabIndex={-1}
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[#12100E] px-5 pb-8 pt-20 sm:px-8 md:hidden"
+            className="fixed inset-0 z-40 flex flex-col overflow-y-auto bg-[#12100E] px-5 pb-8 pt-20 outline-none sm:px-8 md:hidden"
           >
             <nav aria-label="Mobile navigation" className="mx-auto w-full max-w-xl">
               <div className="divide-y divide-[#C58B42]/20">

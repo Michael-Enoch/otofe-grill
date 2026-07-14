@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { isSafeUrl } from "../lib/url";
 
 interface ContactActionProps {
   href: string | null;
@@ -8,7 +9,7 @@ interface ContactActionProps {
 }
 
 export function ContactAction({ href, className, children, label }: ContactActionProps) {
-  if (!href) {
+  if (!isSafeUrl(href)) {
     return (
       <span
         className={`${className} cursor-not-allowed opacity-55`}

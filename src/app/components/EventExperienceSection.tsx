@@ -7,9 +7,9 @@ import { ContactAction } from "./ContactAction";
 import { EventCountdown } from "./EventCountdown";
 
 const EVENT_DETAILS = [
-  { icon: CalendarDays, value: UPCOMING_GRILL_EVENT.dateLabel },
-  { icon: Clock3, value: UPCOMING_GRILL_EVENT.time },
-  { icon: MapPin, value: UPCOMING_GRILL_EVENT.location },
+  { icon: CalendarDays, label: "Date", value: UPCOMING_GRILL_EVENT.dateLabel },
+  { icon: Clock3, label: "Time", value: UPCOMING_GRILL_EVENT.time },
+  { icon: MapPin, label: "Location", value: UPCOMING_GRILL_EVENT.location },
 ] as const;
 
 export function EventExperienceSection() {
@@ -38,9 +38,10 @@ export function EventExperienceSection() {
             <p className="mt-7 max-w-xl text-sm leading-7 text-[#D1C5B7] sm:text-base sm:leading-8">{UPCOMING_GRILL_EVENT.description}</p>
 
             <dl className="mt-8 max-w-lg divide-y divide-[#C58B42]/35 border-y border-[#C58B42]/35">
-              {EVENT_DETAILS.map(({ icon: Icon, value }) => (
-                <div key={value} className="flex min-h-14 items-center gap-4 py-3">
+              {EVENT_DETAILS.map(({ icon: Icon, label, value }) => (
+                <div key={label} className="flex min-h-14 items-center gap-4 py-3">
                   <Icon size={19} className="shrink-0 text-[#D7A45E]" aria-hidden="true" />
+                  <dt className="sr-only">{label}</dt>
                   <dd className="text-sm text-[#E3D9CE] sm:text-base">{value}</dd>
                 </div>
               ))}

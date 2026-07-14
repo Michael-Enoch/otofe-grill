@@ -2,6 +2,7 @@ import { motion } from "motion/react";
 import { Clock3, Flame, Play } from "lucide-react";
 import { EVENT_VIDEOS, type EventVideo } from "../data/eventVideos";
 import { handleImageError, imageUrl } from "../lib/images";
+import { isSafeUrl } from "../lib/url";
 
 interface VideoActionProps {
   video: EventVideo;
@@ -9,7 +10,7 @@ interface VideoActionProps {
 }
 
 function VideoAction({ video, featured = false }: VideoActionProps) {
-  if (!video.videoUrl) {
+  if (!isSafeUrl(video.videoUrl)) {
     const unavailableClasses = featured
       ? "inline-flex min-h-12 cursor-not-allowed items-center justify-center gap-2 border border-[#C58B42]/35 px-5 py-3 text-[10px] uppercase tracking-[0.14em] text-[#8F8072]"
       : "inline-flex items-center gap-1.5 text-[10px] uppercase tracking-[0.13em] text-[#8F8072]";
@@ -58,7 +59,7 @@ export function EventVideoGallery({ videos = EVENT_VIDEOS }: { videos?: readonly
             <motion.article initial={{ opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="group relative mt-12 min-h-[430px] overflow-hidden border border-[#C58B42]/75 sm:min-h-[500px]">
               <img src={imageUrl(featured.thumbnail)} alt={featured.thumbnailAlt} className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" loading="lazy" onError={handleImageError} />
               <div className="absolute inset-0 bg-gradient-to-r from-[#12100E]/95 via-[#12100E]/48 to-[#12100E]/20" aria-hidden="true" />
-              <div className="absolute inset-0 flex items-center justify-center"><MediaMark available={Boolean(featured.videoUrl)} large /></div>
+              <div className="absolute inset-0 flex items-center justify-center"><MediaMark available={isSafeUrl(featured.videoUrl)} large /></div>
               <div className="relative flex min-h-[430px] max-w-xl flex-col items-start justify-end p-5 sm:min-h-[500px] sm:p-10 lg:p-12">
                 <p className="text-[10px] uppercase tracking-[0.2em] text-[#D7A45E]">{featured.category}</p>
                 <h3 className="mt-3 max-w-md text-4xl leading-tight sm:text-5xl">{featured.title}</h3>
@@ -73,7 +74,7 @@ export function EventVideoGallery({ videos = EVENT_VIDEOS }: { videos?: readonly
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <img src={imageUrl(video.thumbnail)} alt={video.thumbnailAlt} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" onError={handleImageError} />
                     <div className="absolute inset-0 bg-[#12100E]/30" aria-hidden="true" />
-                    <div className="absolute inset-0 flex items-center justify-center"><MediaMark available={Boolean(video.videoUrl)} /></div>
+                    <div className="absolute inset-0 flex items-center justify-center"><MediaMark available={isSafeUrl(video.videoUrl)} /></div>
                   </div>
                   <div className="p-5 sm:p-6">
                     <p className="text-[9px] uppercase tracking-[0.17em] text-[#D7A45E]">{video.category}</p>

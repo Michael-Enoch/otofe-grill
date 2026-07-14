@@ -13,6 +13,7 @@ interface MenuItemCardProps {
 function MenuItemCardComponent({ menuItem, onViewDetails }: MenuItemCardProps) {
   const { toggleSavedItem, isSaved } = useShop();
   const saved = isSaved(menuItem.id);
+  const hoverImage = menuItem.hoverImage && menuItem.hoverImage !== menuItem.image ? menuItem.hoverImage : null;
 
   return (
     <motion.article
@@ -31,14 +32,14 @@ function MenuItemCardComponent({ menuItem, onViewDetails }: MenuItemCardProps) {
         <img
           src={imageUrl(menuItem.image)}
           alt={menuItem.alt}
-          className="absolute inset-0 h-full w-full object-cover transition-all duration-700 group-hover:scale-105 group-hover:opacity-0"
+          className={`absolute inset-0 h-full w-full object-cover transition-all duration-700 group-hover:scale-105 ${hoverImage ? "group-hover:opacity-0" : ""}`}
           loading="lazy"
           decoding="async"
           onError={handleImageError}
         />
-        {menuItem.hoverImage ? (
+        {hoverImage ? (
           <img
-            src={imageUrl(menuItem.hoverImage)}
+            src={imageUrl(hoverImage)}
             alt={`${menuItem.name} alternate view`}
             className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 group-hover:scale-105 group-hover:opacity-100"
             loading="lazy"

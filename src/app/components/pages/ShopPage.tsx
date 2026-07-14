@@ -20,6 +20,7 @@ import {
   type CatalogCategory,
   type MenuSortOption,
 } from "../../services/productService";
+import { useDocumentTitle } from "../../hooks/useDocumentTitle";
 import { ContactAction } from "../ContactAction";
 import { MenuItemCard } from "../ProductCard";
 
@@ -52,12 +53,20 @@ export function MenuPage() {
     const close = (event: MouseEvent) => {
       if (sortRef.current && !sortRef.current.contains(event.target as Node)) setSortOpen(false);
     };
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setSortOpen(false);
+    };
     document.addEventListener("mousedown", close);
-    return () => document.removeEventListener("mousedown", close);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => {
+      document.removeEventListener("mousedown", close);
+      document.removeEventListener("keydown", closeOnEscape);
+    };
   }, [sortOpen]);
 
   const currentCategory: CatalogCategory = activeCategory ?? "All";
   const definition = currentCategory === "All" ? undefined : getCategoryDefinition(currentCategory);
+  useDocumentTitle(currentCategory === "All" ? "Our Menu" : currentCategory);
   const menuItems = useMemo(
     () => getSortedMenuItems(currentCategory, sortBy),
     [currentCategory, sortBy]

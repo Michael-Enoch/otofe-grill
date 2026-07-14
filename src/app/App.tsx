@@ -2,6 +2,7 @@ import { lazy, Suspense } from "react";
 import type { ReactNode } from "react";
 import { createHashRouter, Navigate, RouterProvider, useParams } from "react-router";
 import { ShopProvider } from "./context/ShopContext";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Layout } from "./components/Layout";
 import { categoryDefinitions } from "./data/products";
 import { getMenuItemById } from "./services/productService";
@@ -91,8 +92,10 @@ const router = createHashRouter([
 
 export default function App() {
   return (
-    <ShopProvider>
-      <RouterProvider router={router} />
-    </ShopProvider>
+    <ErrorBoundary>
+      <ShopProvider>
+        <RouterProvider router={router} />
+      </ShopProvider>
+    </ErrorBoundary>
   );
 }

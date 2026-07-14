@@ -56,9 +56,12 @@ export function EventCountdown({ eventDate, status }: EventCountdownProps) {
       return;
     }
 
-    const update = () => setCountdown(getCountdownValue(eventDate));
-    update();
-    const interval = window.setInterval(update, 1_000);
+    const interval = window.setInterval(() => {
+      const next = getCountdownValue(eventDate);
+      setCountdown(next);
+      if (next.hasEnded) window.clearInterval(interval);
+    }, 1_000);
+    setCountdown(getCountdownValue(eventDate));
     return () => window.clearInterval(interval);
   }, [eventDate, status]);
 
