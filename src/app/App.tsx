@@ -4,6 +4,7 @@ import { createHashRouter, Navigate, RouterProvider, useParams } from "react-rou
 import { ShopProvider } from "./context/ShopContext";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { Layout } from "./components/Layout";
+import { Toaster } from "./components/ui/sonner";
 import { categoryDefinitions } from "./data/products";
 import { getMenuItemById } from "./services/productService";
 import "../styles/fonts.css";
@@ -95,6 +96,7 @@ export default function App() {
     <ErrorBoundary>
       <ShopProvider>
         <RouterProvider router={router} />
+        <Toaster />
       </ShopProvider>
     </ErrorBoundary>
   );
