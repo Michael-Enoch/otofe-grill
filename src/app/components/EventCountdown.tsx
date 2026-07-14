@@ -10,8 +10,8 @@ interface CountdownValue {
 }
 
 interface EventCountdownProps {
-  eventDate: string;
-  status: EventStatus;
+  readonly eventDate: string;
+  readonly status: EventStatus;
 }
 
 const EMPTY_COUNTDOWN: CountdownValue = {
@@ -78,7 +78,7 @@ export function EventCountdown({ eventDate, status }: EventCountdownProps) {
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3" aria-label="Countdown to Otofe Grill Night">
         {COUNTDOWN_UNITS.map(([key, label]) => (
           <div key={key} className="flex min-h-28 flex-col items-center justify-center border border-[#C58B42]/75 px-2 py-4 text-center sm:min-h-36">
-            <span className="text-4xl tabular-nums text-[#D7A45E] sm:text-5xl" style={{ fontFamily: "var(--font-display)" }}>
+            <span className="text-4xl tabular-nums text-[#D7A45E] sm:text-5xl font-display">
               {String(countdown[key]).padStart(2, "0")}
             </span>
             <span className="mt-2 text-[10px] uppercase tracking-[0.14em] text-[#D1C5B7] sm:text-xs">{label}</span>
